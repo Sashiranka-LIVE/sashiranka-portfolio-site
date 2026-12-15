@@ -7,7 +7,7 @@ function seedDom() {
       <div class="pre__top">
         <div class="pre__brand">
           <img src="/brand/signature-mark.png" alt="Sashiranka D. Fernando signature" />
-          <span class="pre__brand-name">Sashiranka D. Fernando<small>VZiP DEVELOGENZ</small></span>
+          <span class="pre__brand-name">Sashiranka D. Fernando<small>DEVELOGENZ (Pvt) Ltd</small></span>
         </div>
         <span class="pre__folio">SHEET 01 / 04</span>
         <span class="pre__stock">A4 · 300 DPI · CMYK</span>
