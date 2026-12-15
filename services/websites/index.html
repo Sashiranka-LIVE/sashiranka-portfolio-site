@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Websites &amp; web stores · Sashiranka D. Fernando</title>
+  <meta name="description" content="Interactive websites and online stores, including 3D, designed in Figma and built in Webflow, WordPress or custom code. You own the final artwork and code." />
+  <meta name="theme-color" content="#0C0C0B" />
+  <link rel="canonical" href="https://sashiranka.me/services/websites/" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://sashiranka.me/services/websites/" />
+  <meta property="og:site_name" content="Sashiranka D. Fernando" />
+  <meta property="og:title" content="Websites &amp; web stores · Sashiranka D. Fernando" />
+  <meta property="og:description" content="Interactive websites and online stores, including 3D, designed in Figma and built in Webflow, WordPress or custom code. You own the final artwork and code." />
+  <meta property="og:image" content="https://sashiranka.me/og.png" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="https://sashiranka.me/og.png" />
+  <link rel="stylesheet" href="/src/base.css" />
+  <link rel="stylesheet" href="/src/style.css" />
+  <script>
+    document.documentElement.classList.add('js');
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
+  </script>
+</head>
+<body class="page-svc page-websites" data-nav="web">
+
+  <!-- include:header -->
+
+  <main id="main">
+    <section class="hero hero--svc" id="hero" aria-labelledby="hero-title" data-film="%FILM:web-loop.state%">
+      <!-- CinematicBackground: public/video/web-loop.{webm,mp4} (Pexels, see README → "Footage") -->
+      <div class="cine" data-cine data-hero-bg aria-hidden="true">
+        <div class="cine__backdrop"><i class="cine__shaft"></i><i class="cine__shaft cine__shaft--2"></i></div>
+        <video class="cine__video" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" %FILM:web-loop.poster%>
+          <source data-src="/video/web-loop.webm" type="video/webm" />
+          <source data-src="/video/web-loop.mp4" type="video/mp4" />
+        </video>
+        <div class="cine__grade"></div>
+        <div class="cine__grain"></div>
+      </div>
+
+      <div class="hero__inner">
+        <div class="hero__copy" data-hero-copy>
+          <p class="eyebrow mono" data-intro="eyebrow"><a href="/#web">Services</a> · 04 · Websites &amp; web stores</p>
+          <h1 class="hero__title" id="hero-title">
+            <span class="mask"><span class="mask__in">Websites</span></span>
+            <span class="mask"><em class="mask__in">&amp; web <span class="nw">stores<span class="stop">.</span></span></em></span>
+          </h1>
+          <p class="hero__lede" data-intro="copy">Interactive websites and online stores, including 3D, designed around your business and built to be fully yours.</p>
+          <div class="ctas" data-intro="copy">
+            <a class="cta" data-contact="Free consultation — Websites &amp; web stores" href="mailto:%BRAND.email%?subject=Free%20consultation%20%E2%80%94%20Websites%20%26%20web%20stores">Book a free consultation <svg aria-hidden="true"><use href="#arr"/></svg></a>
+            <a class="line-link" href="#more">See more <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
+          </div>
+        </div>
+        <figure class="mock mock--web" data-mock data-intro="visual">
+          <div class="mock__browser" aria-hidden="true">
+            <p class="mock__bar"><i></i><i></i><i></i><span>retail.nestora</span></p>
+            <img src="/home/nestora-800.webp" alt="" width="800" height="500" decoding="async" />
+          </div>
+          <div class="mock__phone mock__phone--small" aria-hidden="true">
+            <div class="mock__screen mock__screen--img"><img src="/home/nestora-phone.webp" alt="" width="400" height="866" decoding="async" /></div>
+          </div>
+          <figcaption class="mock__label mono">Nestora Home Appliances · desktop &amp; mobile</figcaption>
+          <figcaption class="sr">A browser and a phone showing websites I have built.</figcaption>
+        </figure>
+      </div>
+
+      <div class="hero__bar">
+        <div class="film mono" data-intro="controls" hidden>
+          <button class="film__toggle" type="button" aria-label="Pause background film"><i aria-hidden="true"></i></button>
+          <span class="film__time"><b class="film__now">00:00</b><span aria-hidden="true"> / </span><span class="sr"> of </span><span class="film__total">--:--</span></span>
+          <span class="film__bar" aria-hidden="true"><i class="film__progress"></i></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="sec paper" id="more" aria-labelledby="more-title">
+      <header class="sec__head" data-reveal>
+        <p class="folio mono"><span>01</span><span>Design &amp; development</span></p>
+        <h2 id="more-title">From concept to launch.</h2>
+      </header>
+      <ul class="feats">
+        <li class="feat" data-reveal><h3>UI design</h3><p>Layout, graphics, typography, icons and the strategy behind them.</p></li>
+        <li class="feat" data-reveal><h3>Concept to full design</h3><p>We shape the idea together, then I design every page.</p></li>
+        <li class="feat" data-reveal><h3>Figma prototypes</h3><p>Click through your site before a line of code is written.</p></li>
+        <li class="feat" data-reveal><h3>Built your way</h3><p>Developed in Webflow, WordPress or custom code, whichever suits you.</p></li>
+      </ul>
+    </section>
+    <section class="sec" id="guarantees" aria-labelledby="guarantees-title">
+      <header class="sec__head" data-reveal>
+        <p class="folio mono"><span>02</span><span>My promise</span></p>
+        <h2 id="guarantees-title">Yours, safely.</h2>
+      </header>
+      <ul class="promises">
+        <li data-reveal><h3>You own it</h3><p>The final artwork and code belong to you, completely.</p></li>
+        <li data-reveal><h3>Your data is safe</h3><p>Client data is handled securely, from first files to launch.</p></li>
+        <li data-reveal><h3>Satisfaction guarantee</h3><p>If you're not satisfied, you get a refund. <mark class="todo" data-todo="Refund terms">TODO: refund terms</mark></p></li>
+      </ul>
+    </section>
+    <section class="sec paper" id="work" aria-labelledby="work-title">
+      <header class="sec__head" data-reveal>
+        <p class="folio mono"><span>03</span><span>Projects</span></p>
+        <h2 id="work-title">Sites and stores.</h2>
+      </header>
+      <div class="cases">
+        <article class="case" id="nestora" data-reveal>
+          <div class="case__fig case__fig--tour"><!-- include:nestora-tour --></div>
+          <div class="case__body">
+            <p class="case__no mono"><b>No. 01</b> · Custom-coded web store</p>
+            <h3 class="case__title">Nestora Home Appliances</h3>
+            <p>An online store for TVs, kitchen appliances, furniture and more: category browsing, search, a cart, Seettu monthly packages, several ways to pay and WhatsApp ordering, on desktop and mobile.</p>
+            <a class="case__link" href="https://retail.nestora-21x.pages.dev/" target="_blank" rel="noopener noreferrer">View live <svg aria-hidden="true"><use href="#arr"/></svg></a>
+          </div>
+        </article>
+        <article class="case case--todo" data-reveal>
+          <div class="case__fig case__fig--empty"><mark class="todo" data-todo="Webflow/WordPress site name, link and screenshot">TODO: Webflow/WordPress site name, link and screenshot</mark></div>
+          <div class="case__body">
+            <p class="case__no mono"><b>No. 02</b> · Webflow / WordPress site</p>
+            <h3 class="case__title">Webflow or WordPress project</h3>
+            <p>A site built in Webflow or WordPress.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- include:contact -->
+
+  <script type="module" src="/src/main.js"></script>
+  <!-- Cloudflare Web Analytics (cookieless visitor stats) -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8ff7fc2e9f5e4881bfa5cd6faf012e49"}'></script>
+</body>
+</html>
