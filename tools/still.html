@@ -1,0 +1,17 @@
+<!doctype html>
+<!-- Renders the brand-kit scene once for the static fallback image (public/hero/brand-kit-<colour>.webp).
+     Run `npm run dev`, then `npm run still` (tools/still.mjs drives this page in headless Chrome). -->
+<html><head><meta charset="utf-8" /><link rel="stylesheet" href="/src/base.css" /><link rel="stylesheet" href="/src/style.css" />
+<style>html,body{background:transparent!important}.kit{position:relative;width:1200px;height:1000px;margin:0}</style></head>
+<body>
+<figure class="kit" data-kit><div class="kit__canvas" data-kit-canvas></div></figure>
+<script type="module">
+  import { mountBrandKit } from '/src/hero/BrandKitScene.js';
+  await document.fonts.ready;
+  const kit = document.querySelector('[data-kit]');
+  const accent = new URLSearchParams(location.search).get('accent') || '#E83C24';
+  mountBrandKit(kit, { accent, capture: true, onReady: () => setTimeout(() => {
+    window.__still = kit.querySelector('canvas').toDataURL('image/png');
+  }, 1500) });
+</script>
+</body></html>
