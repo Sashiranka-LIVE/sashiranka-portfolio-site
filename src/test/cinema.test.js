@@ -21,14 +21,14 @@ describe('cineFx: a section recedes as it leaves the top of the screen', () => {
 });
 
 describe('section looks', () => {
-  test('Section 02 is crystal glass (light, so the header stays light)', () => {
+  test('Section 03 is crystal glass (light, so the header stays light)', () => {
     loadPage();
     const s = document.getElementById('branding');
     expect(s.classList.contains('glass')).toBe(true);
     expect(s.classList.contains('paper')).toBe(true);
     expect(s.querySelector('.crystal[aria-hidden="true"]')).not.toBeNull();
   });
-  test('Section 05 is dark like the sections before it', () => {
+  test('Section 05 is dark like the AI section', () => {
     loadPage();
     expect(document.getElementById('web').classList.contains('paper')).toBe(false);
   });

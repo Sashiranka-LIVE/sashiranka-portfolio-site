@@ -81,7 +81,7 @@ describe('header nav', () => {
   test('the same five links on every page, pointing at the home sections', () => {
     for (const path of ALL) {
       loadPage(path);
-      expect($$('.top nav a').map((a) => a.getAttribute('href'))).toEqual(['/#about', '/#branding', '/#work', '/#ai', '/#web']);
+      expect($$('.top nav a').map((a) => a.getAttribute('href'))).toEqual(['/#about', '/#ai', '/#branding', '/#work', '/#web']);
     }
   });
   test('the footer lists all five service pages', () => {

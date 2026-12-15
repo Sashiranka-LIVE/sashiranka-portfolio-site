@@ -90,8 +90,8 @@ describe('mailtoDraft', () => {
 describe('home page (your design)', () => {
   beforeEach(() => loadPage());
 
-  test('sections in order: about, branding, work, ai, web, then contact', () => {
-    expect($$('main > section').map((s) => s.id)).toEqual(['about', 'branding', 'work', 'ai', 'web']);
+  test('sections in order: about, ai, branding, work, web, then contact', () => {
+    expect($$('main > section').map((s) => s.id)).toEqual(['about', 'ai', 'branding', 'work', 'web']);
     expect($('footer#contact')).not.toBeNull();
   });
   test('heading, summary and main call to action', () => {
