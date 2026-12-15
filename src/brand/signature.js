@@ -9,7 +9,7 @@ import SD from './sd-mark.json';
 // 5. D arch & flourish underline (sweeping grand curve & underline)
 // 6. Cross tick
 let uid = 0;
-export function signatureSVG({ cls = '', title = 'Sasiranka D. Fernando signature', drawn = true } = {}) {
+export function signatureSVG({ cls = '', title = 'Sashiranka D. Fernando signature', drawn = true } = {}) {
   const id = `sdm${++uid}`;
   const strokes = SD.strokes.map((s, idx) =>
     `<path d="${s.d}" pathLength="1" style="stroke-dasharray:1 3;stroke-dashoffset:${drawn ? 0 : 1.01}" data-len="${s.len}" data-lift="${s.lift ? 1 : 0}" data-name="${s.name || idx}"/>`).join('');

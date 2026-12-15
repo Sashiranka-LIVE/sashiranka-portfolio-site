@@ -1,7 +1,7 @@
 {
   "name": "sashiranka-portfolio-site",
   "version": "1.0.0",
-  "description": "Sasiranka D. Fernando's portfolio — web tools that print.",
+  "description": "Sashiranka D. Fernando's portfolio — web tools that print.",
   "main": "index.js",
   "scripts": {
     "test": "vitest run",

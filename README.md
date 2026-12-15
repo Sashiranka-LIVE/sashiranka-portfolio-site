@@ -1,4 +1,4 @@
-# Sasiranka D. Fernando — Portfolio
+# Sashiranka D. Fernando — Portfolio
 
 The source for [sashiranka.me](https://sashiranka.me/), built with Vite, GSAP, and Lenis.
 

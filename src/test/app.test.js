@@ -6,8 +6,8 @@ function seedDom() {
     <div class="pre" id="pre" aria-hidden="true">
       <div class="pre__top">
         <div class="pre__brand">
-          <img src="/brand/signature-mark.png" alt="Sasiranka D. Fernando signature" />
-          <span class="pre__brand-name">Sasiranka D. Fernando<small>VZiP DEVELOGENZ</small></span>
+          <img src="/brand/signature-mark.png" alt="Sashiranka D. Fernando signature" />
+          <span class="pre__brand-name">Sashiranka D. Fernando<small>VZiP DEVELOGENZ</small></span>
         </div>
         <span class="pre__folio">SHEET 01 / 04</span>
         <span class="pre__stock">A4 · 300 DPI · CMYK</span>
@@ -41,7 +41,7 @@ function seedDom() {
         <header class="top">
           <a class="brand" href="#" data-hover>
             <span class="brand__mark" id="brandMark" aria-hidden="true"></span>
-            <span class="brand__name">Sasiranka D. Fernando</span>
+            <span class="brand__name">Sashiranka D. Fernando</span>
           </a>
           <div class="top__meta mono">
             <span>Colombo <b id="clock">--:--:--</b></span>
@@ -92,7 +92,7 @@ function seedDom() {
         </ol>
       </section>
 
-      <img class="foot__sig" id="footSig" src="/brand/signature-mark.png" alt="Sasiranka D. Fernando signature" />
+      <img class="foot__sig" id="footSig" src="/brand/signature-mark.png" alt="Sashiranka D. Fernando signature" />
     </main>
   `;
 }
@@ -117,7 +117,7 @@ describe('portfolio bootstrapping', () => {
     expect(document.querySelector('#brandMark img')).toHaveAttribute('src', '/brand/signature-mark.png');
     expect(document.querySelector('.pre__brand img')).toHaveAttribute('src', '/brand/signature-mark.png');
     expect(document.querySelector('.pre__brand svg')).toBeNull();
-    expect(document.querySelector('.pre__brand-name').textContent).toContain('Sasiranka D. Fernando');
+    expect(document.querySelector('.pre__brand-name').textContent).toContain('Sashiranka D. Fernando');
     expect(document.querySelector('#pre .pre__edge')).not.toBeNull();
     expect(document.querySelector('#pre .pre__ink')).toBeNull();
     expect(document.querySelector('.foot__sig')).toHaveAttribute('src', '/brand/signature-mark.png');
