@@ -177,9 +177,10 @@ const GRADE = {
 
 /**
  * root: the full-bleed layer the canvas fills; frame: the box the artwork is composed in.
+ * opening: false starts with the brain already folded.
  * still: draw the finished brain once on a clear ground (for the fallback picture).
  */
-export function mountNeuro(root, { frame: box = root, mobile = false, still = false, onReady } = {}) {
+export function mountNeuro(root, { frame: box = root, mobile = false, still = false, opening = true, onReady } = {}) {
   const size = mobile ? ARTWORK.mobile : ARTWORK.desktop;
   const renderer = new WebGLRenderer({ antialias: still, alpha: true, powerPreference: 'high-performance' });
   let ratio = Math.min(devicePixelRatio, mobile ? 1.5 : 1.6);
@@ -358,13 +359,13 @@ export function mountNeuro(root, { frame: box = root, mobile = false, still = fa
     if (drops > 2 || ms > 400) return;
     seen++; spent += ms;
     if (seen < 50) return;
-    if (spent / seen > 25) { drops++; if (drops < 3) { ratio = Math.max(0.75, ratio * 0.72); resize(); } else bloom.enabled = false; } else if (time > 9) drops = 3;
+    if (spent / seen > 25) { drops++; if (drops < 3) { ratio = Math.max(0.75, ratio * 0.72); resize(); } else bloom.enabled = false; } else if (time > 12) drops = 3;
     seen = 0; spent = 0;
   };
 
   // opening shot: the loop turns alone, folds up, then the brain wakes
   const START = 0.7, FOLD = 4.4;
-  let t0 = performance.now(), time = still ? 20 : 0, ready = false, away = 0;
+  let t0 = performance.now(), time = still ? 20 : opening ? 0 : START + FOLD, ready = false, away = 0;
   if (still) { for (let i = 0; i < 90; i++) cortex.advance(1 / 30); }
   const frame = (now) => {
     if (ready && !still) watch(now - t0);
