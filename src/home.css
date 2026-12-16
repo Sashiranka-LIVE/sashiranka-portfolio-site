@@ -1,25 +1,28 @@
 /* Home page sections, from Sashiranka-Portfolio.html */
-.home h3,.actions,.page,.tools,.arrows,.home figcaption,.stats,.links{display:flex;align-items:center}
+.home h3,.actions,.tools,.arrows,.home figcaption,.stats,.links{display:flex;align-items:center}
 .home section{isolation:isolate;position:relative;min-height:100vh;min-height:100svh;overflow:clip}
-.paper{background:var(--paper);color:#090909;--rule:#10100fc0}
 .home h1,.home h2,.home h3{font-family:var(--f-title);font-weight:700;letter-spacing:-.045em;line-height:1;text-wrap:nowrap}
 .home h1,.home h2{margin-left:-.04em}
 .home h2{font-size:var(--heading)}
 .services li::before,summary::before{font-family:var(--f-mono);font-weight:500}
-.page,.gallery figcaption{font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
+.gallery figcaption{font-family:var(--f-mono);font-weight:500;text-transform:uppercase;letter-spacing:.05em}
 .links{gap:2.2vw;flex-wrap:wrap}
 
-#about{background:#080305;display:grid;grid-template-rows:1fr auto;padding:var(--nav) var(--g) 0;min-height:max(55vw,100svh)}
-/* the hero artwork: a still brain, or the live scene (scene/NeuroScene.js) filling the whole hero.
-   .neuro__art is the box the brain is composed in, for both. */
+#about{display:grid;grid-template-rows:1fr auto;padding:var(--nav) var(--g) 0;min-height:max(55vw,100svh)}
+/* one background runs behind the whole page. .backdrop holds the live scene (scene/NeuroScene.js);
+   without it, .neuro shows a still brain in the hero. .neuro__art is the box the brain is composed in, for both. */
+.home{background:#080305}
+.home main{position:relative;isolation:isolate;background:#080305}
+.backdrop{position:absolute;inset:0;z-index:-1;overflow:clip;pointer-events:none;opacity:0;transition:opacity .7s ease}
+.backdrop canvas{position:absolute;left:0;top:0;display:block;width:100%;will-change:transform}
+.live--on .backdrop{opacity:1}
 .neuro{position:absolute;inset:0;z-index:-1;background:radial-gradient(42vw 34vw at 71% 50%,rgba(150,14,6,.42),rgba(90,6,8,.16) 55%,transparent 78%)}
 .neuro__art{position:absolute;right:-.6vw;top:calc(var(--nav) + .6vw);bottom:5.4vw;width:58vw}
 .neuro__art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
-.neuro__canvas{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
-.neuro__canvas canvas{display:block;width:100%!important;height:100%!important}
-.neuro--live{background:none}
-.neuro--live img{opacity:0}
-.neuro--3d .neuro__canvas{opacity:1}
+.live .neuro{background:none}
+.live :is(.neuro__art img,.sculpture img){opacity:0}
+.home .top.solid,.home .top.open{background:rgba(10,4,6,.82);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.home .navrow{border-color:rgba(255,255,255,.5)}
 .about__intro{align-self:center;padding:3.5vw 0 2.5vw}
 #about h1{font-size:4.7vw;line-height:.98;letter-spacing:-.05em;margin-block:2.6vw 2vw}
 .summary{font-size:1.2vw;line-height:1.17;letter-spacing:-.012em;font-weight:440;font-stretch:106%}
@@ -27,11 +30,8 @@
 .actions .line-link{font-size:.95vw}
 .stats{border-top:1px solid var(--rule);gap:2.1vw;padding:1.27vw 0 2.4vw;font-size:max(12px,.88vw)}
 .stats span+span{padding-left:2.1vw;border-left:1px solid}
-.page{margin-left:auto;font-size:.99em;gap:1.5em;white-space:pre}
-.page i{height:2px;width:8vw;background:linear-gradient(90deg,var(--red) 32%,#e8e3de 32%)}
 
 #branding,#web{display:grid;align-content:center;align-items:center;padding-left:2.95vw;grid-template-columns:28.1vw 1fr;gap:2.35vw;padding-top:calc(var(--nav) + 2.65vw);padding-bottom:1.3vw}
-.brandtext .tag::before{border-radius:50%}
 .brandtext h2{font-size:2.9vw;margin-block:2.6vw 2vw}
 .description,.services{font-size:max(13px,.9vw);line-height:1.38;letter-spacing:.002em}
 .services{margin:2.7vw 0 2vw;list-style:none;counter-reset:service;padding:0}
@@ -52,7 +52,7 @@
 .arrows button:hover{color:#d93015}
 
 #work{display:flex;flex-direction:column;justify-content:center;padding:calc(var(--nav) + 2.7vw) var(--g) 2.1vw}
-#work h2{margin:.8vw 0 1.48vw;font-size:3.4vw}
+#work h2{margin:0 0 1.9vw;font-size:3.4vw}
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1.1vw}
 .case{position:relative;display:block}
 .case .frame{aspect-ratio:1.046}
@@ -62,11 +62,9 @@
 .case p{font-size:max(13px,.85vw);max-width:98%;line-height:1.36;letter-spacing:.006em}
 #work>.line-link{margin-top:3vw;font-size:max(13px,.95vw);font-weight:580}
 
-#ai{background:#090909;padding:calc(var(--nav) + 3vw) 4.1vw 5vw 52.3vw;display:grid;align-items:center}
+#ai{padding:calc(var(--nav) + 3vw) 4.1vw 5vw 52.3vw;display:grid;align-items:center}
 .sculpture{position:absolute;z-index:-1;bottom:0;left:-2.2vw;width:55.4vw;height:calc(100% - var(--nav));display:grid;align-items:center;pointer-events:none}
 .sculpture img{mask-image:linear-gradient(90deg,#000 88%,transparent 100%),linear-gradient(180deg,transparent,#000 8%,#000 88%,transparent);mask-composite:intersect;mix-blend-mode:screen}
-#ai>.tag{position:absolute;bottom:3.4vw;left:4vw;font-size:.85vw;letter-spacing:.105em}
-#ai>.tag::before{display:none}
 #ai h2{font-size:3.1vw;margin-bottom:2.6vw}
 .accordion{counter-reset:item}
 details{border-top:1px solid var(--rule);counter-increment:item}
@@ -81,7 +79,7 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
 .tools{font-size:max(11px,.82vw);gap:2vw;margin:2.7vw 0;font-weight:600}
 
 #web{grid-template-columns:34.1vw 1fr;column-gap:2.7vw;padding:calc(var(--nav) + 1.7vw) 0 3vw 2.95vw}
-.webtext h2{font-size:3vw;margin-top:2.4vw}
+.webtext h2{font-size:3vw}
 .webtext .services{margin:2.42vw 0 2vw;font-size:max(13px,.9vw)}
 .webtext li{padding:.94vw 0}
 .webtext li:first-child{border:0}
@@ -114,7 +112,7 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
 
 @media(max-width:900px){
   .home section{min-height:0}
-  #about{padding:var(--nav) var(--g) 0;min-height:100svh;background:#090607}
+  #about{padding:var(--nav) var(--g) 0;min-height:100svh}
   .neuro{background:radial-gradient(86vw 74vw at 52% calc(var(--nav) + 40vw),rgba(150,14,6,.4),rgba(90,6,8,.14) 55%,transparent 80%)}
   .neuro__art{inset:calc(var(--nav) - 6px) -12vw auto;width:auto;height:clamp(250px,94vw,48svh)}
   .about__intro{align-self:end;padding:clamp(238px,73vw,43svh) 0 35px}
@@ -125,9 +123,8 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   .actions .line-link{font-size:clamp(14px,3.65vw,19px)}
   .stats{font-size:clamp(12px,3.05vw,16px);justify-content:space-between;gap:0;padding:19px 0 24px}
   .stats span+span{padding-left:4vw}
-  .page{display:none}
   #branding,#web,#work,#ai{display:flex;flex-direction:column;align-items:stretch;padding:calc(var(--nav) + 26px) var(--g) 26px;gap:0}
-  .brandtext h2,.webtext h2,#ai h2,#work h2{font-size:7.4vw;margin:18px 0;line-height:1.06}
+  .brandtext h2,.webtext h2,#ai h2,#work h2{font-size:7.4vw;margin:0 0 18px;line-height:1.06}
   .brandtext h2{font-size:7.8vw}
   .description,.services,.webtext .services{font-size:clamp(14px,3.8vw,17px)}
   .services,.webtext .services{margin:25px 0}
@@ -148,8 +145,6 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   .case p{font-size:clamp(14px,3.8vw,17px);max-width:34em}
   #work>.line-link{margin-top:34px;font-size:clamp(14px,3.85vw,20px)}
   #ai{padding-bottom:54px}
-  #ai>.tag{position:static;order:-2;font-size:var(--eyebrow)}
-  #ai>.tag::before{display:block}
   .sculpture{position:static;order:-1;width:min(78vw,440px);height:auto;align-self:center;margin:6px 0 -18px}
   #ai h2{font-size:7.4vw}
   summary{font-size:clamp(15px,4vw,18px);padding:17px 0}
@@ -165,7 +160,6 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   #about h1{font-size:6.8vw}
   .summary{max-width:67%;font-size:2.1vw}
   .stats{justify-content:start;gap:20px}
-  .page{display:flex}
   .brandtext h2,.webtext h2,#work h2,#ai h2{font-size:5.4vw}
   .description{max-width:25em}
   .cases{grid-template-columns:1fr 1fr;column-gap:2.5vw}
@@ -186,12 +180,9 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
 @keyframes rise{from{opacity:0;transform:translateY(.7em) rotate(4deg)}}
 @media(prefers-reduced-motion:reduce){#about h1 .ch{animation:none}}
 
-/* live 3D sculpture (scene/Sculpture.js) over the still, which fades out once it renders */
+/* the AI section's still sculpture; with the live scene the brain stem and cord take its place */
 .sculpture{position:absolute}
-.sculpture__canvas{position:absolute;inset:0;pointer-events:none}
-.sculpture__canvas canvas{display:block;width:100%!important;height:100%!important}
 .sculpture img{transition:opacity .8s}
-.sculpture--3d img{opacity:0}
 @media(max-width:900px){.sculpture{position:relative;aspect-ratio:1}.sculpture img{height:100%;object-fit:contain}}
 
 /* Section 03: each business's logo on a frosted plaque in the card's bottom corner */
@@ -236,10 +227,6 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   box-shadow:inset 0 1px 0 rgba(255,255,255,.1),0 22px 44px -20px rgba(0,0,0,.9)}
 .tf svg{width:44%;height:44%;fill:currentColor;color:rgba(255,255,255,.62)}
 #ai .tf:nth-child(3n+1) svg{color:rgba(255,106,72,.8)}
-.paper .tf__b{background:linear-gradient(150deg,#fff,rgba(255,255,255,.35) 70%);border-color:rgba(12,12,11,.07);
-  box-shadow:inset 0 1px 0 #fff,0 22px 40px -22px rgba(12,12,11,.45)}
-.paper .tf svg{color:rgba(12,12,11,.5)}
-.paper .tf:nth-child(4n+2) svg{color:rgba(255,66,38,.75)}
 @keyframes tf-float{from{transform:translateY(-9px) rotate(-5deg)}to{transform:translateY(9px) rotate(5deg)}}
 @media(max-width:900px){
   .apps{gap:6px;margin-top:22px}
@@ -251,32 +238,19 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   .tf__b{animation:none}.tf{transition:none;transform:none}
 }
 
-/* ===== Section 02: crystal glass ===== */
-#branding.glass{background:linear-gradient(135deg,#f4efe9 0%,#eceaf3 48%,#f8ece5 100%)}
-.fx #branding.glass{--fx-bg:linear-gradient(135deg,#f4efe9 0%,#eceaf3 48%,#f8ece5 100%)}
-.crystal{position:absolute;inset:0;z-index:-2;overflow:hidden;pointer-events:none}
-.crystal i{position:absolute;border-radius:50%;filter:blur(70px);animation:orb 22s ease-in-out infinite alternate}
-.crystal i:nth-child(1){width:34vw;height:34vw;left:-6vw;top:46%;background:#ff4226;opacity:.32}
-.crystal i:nth-child(2){width:40vw;height:40vw;left:34%;top:-18%;background:#ffb48a;opacity:.5;animation-duration:26s;animation-delay:-6s}
-.crystal i:nth-child(3){width:32vw;height:32vw;right:-8vw;top:48%;background:#b5b0ff;opacity:.45;animation-duration:19s;animation-delay:-11s}
-.crystal i:nth-child(4){width:24vw;height:24vw;left:12%;top:-6%;background:#9fd6ff;opacity:.38;animation-duration:24s;animation-delay:-3s}
-.crystal::after{content:"";position:absolute;inset:-20%;background:linear-gradient(115deg,transparent 38%,rgba(255,255,255,.55) 47%,rgba(255,255,255,.1) 52%,transparent 60%);
-  animation:shine 11s ease-in-out infinite;mix-blend-mode:soft-light}
-@keyframes orb{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(6vw,-4vw,0) scale(1.15)}}
-@keyframes shine{0%,30%{transform:translateX(-60%)}70%,100%{transform:translateX(60%)}}
+/* ===== Section 03: smoked glass, so the cord shows through (no blur: the wire to the title must stay sharp) */
 .glass .brandtext{position:relative;margin-left:-1.4vw;padding:1.9vw 2vw 1.6vw;border-radius:1.6vw;
-  background:linear-gradient(150deg,rgba(255,255,255,.55),rgba(255,255,255,.22));
-  -webkit-backdrop-filter:blur(26px) saturate(1.7);backdrop-filter:blur(26px) saturate(1.7);
-  border:1px solid rgba(255,255,255,.75);box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 -1px 0 rgba(255,255,255,.25),0 30px 60px -30px rgba(60,30,40,.35)}
-.glass .brandtext h2{margin-block:1.6vw 1.4vw}
-.glass .gallery .frame{border-radius:1.4vw;border:1px solid rgba(255,255,255,.8);box-shadow:0 0 0 .5vw rgba(255,255,255,.28),0 40px 80px -36px rgba(60,30,40,.55)}
+  background:linear-gradient(150deg,rgba(255,236,228,.085),rgba(20,8,10,.5) 60%);
+  border:1px solid rgba(255,200,180,.16);box-shadow:inset 0 1px 0 rgba(255,235,225,.2),0 40px 80px -40px #000}
+.glass .brandtext h2{margin-block:1.1vw 1.4vw}
+.glass .services{--rule:rgba(255,255,255,.28)}
+.glass .gallery .frame{border-radius:1.4vw;border:1px solid rgba(255,220,205,.22);box-shadow:0 0 0 .5vw rgba(255,220,205,.06),0 40px 80px -36px #000}
 .glass .gallery figcaption{margin-top:.6vw}
-.glass .apps__track li{background:linear-gradient(180deg,rgba(255,255,255,.85),rgba(255,255,255,.55));border-color:rgba(255,255,255,.9)}
+.glass .apps__track li{color:var(--paper);background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.05));border-color:rgba(255,255,255,.14);box-shadow:none}
 @media(max-width:900px){
-  .glass .brandtext{margin:0 -6px;padding:22px 18px;border-radius:20px}
-  .glass .brandtext h2{margin-block:14px}
-  .glass .gallery{margin-top:22px}.glass .gallery .frame{border-radius:16px;box-shadow:0 0 0 5px rgba(255,255,255,.28),0 30px 50px -30px rgba(60,30,40,.5)}
-  .crystal i{filter:blur(48px)}
+  .glass .brandtext{margin:16px -6px 0;padding:22px 18px;border-radius:20px}
+  .glass .brandtext h2{margin-block:12px 14px}
+  .glass .gallery{margin-top:22px}.glass .gallery .frame{border-radius:16px}
 }
 
 /* Head of Brand Identity: the portrait rises out of the name plate, whose ink matches his jacket.
@@ -295,8 +269,4 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   .lead img{width:min(48vw,230px)}
 }
 
-/* ===== Section 05: dark, like the AI section ===== */
-#web{background:#090909}
-.fx #web{--fx-bg:#090909}
 
-@media(prefers-reduced-motion:reduce){.crystal i,.crystal::after{animation:none}}

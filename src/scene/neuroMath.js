@@ -36,10 +36,11 @@ export function outward(x, y, z) {
   return n.map((v) => v / l);
 }
 
-/** How much to draw: rings per hemisphere and below, each ring's detail, fibres, embers. */
+/** How much to draw: rings per hemisphere and below, each ring's detail, fibres, embers, and how wide the signature
+ *  is written (the brain is about 2 long). */
 export const ARTWORK = {
-  desktop: { fold: 1250, low: 50, around: 34, wire: 5, thick: 0.0072, fibres: 42, embers: 560 },
-  mobile: { fold: 860, low: 36, around: 24, wire: 4, thick: 0.0092, fibres: 26, embers: 280 },
+  desktop: { fold: 1250, low: 50, around: 34, wire: 5, thick: 0.0072, fibres: 42, embers: 560, sign: 2.95 },
+  mobile: { fold: 860, low: 36, around: 24, wire: 4, thick: 0.0092, fibres: 26, embers: 280, sign: 2.4 },
 };
 
 /** Rings of the cerebellum (fine stacked leaves) and the brain stem: centre, half-width, half-depth, tilt. */

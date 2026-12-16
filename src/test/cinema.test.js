@@ -21,12 +21,11 @@ describe('cineFx: a section recedes as it leaves the top of the screen', () => {
 });
 
 describe('section looks', () => {
-  test('Section 03 is crystal glass (light, so the header stays light)', () => {
+  test('one background runs behind every home section: none paints its own', () => {
     loadPage();
-    const s = document.getElementById('branding');
-    expect(s.classList.contains('glass')).toBe(true);
-    expect(s.classList.contains('paper')).toBe(true);
-    expect(s.querySelector('.crystal[aria-hidden="true"]')).not.toBeNull();
+    expect(document.querySelector('main > .backdrop[data-neuro-canvas]').getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('main > section.paper, .crystal')).toBeNull();
+    expect(document.getElementById('branding').classList.contains('glass')).toBe(true);
   });
   test('Section 03 names the head of brand identity, with a portrait and portfolio link', () => {
     loadPage();
