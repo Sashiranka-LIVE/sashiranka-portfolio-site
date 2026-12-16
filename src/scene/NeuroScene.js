@@ -1,6 +1,7 @@
 // The home page's artwork (three.js): one scene behind the whole page.
-//  - the SD signature writes itself in thin rings, then folds up into a brain: every ring has two
-//    homes, on a pen stroke and on the folded cortex, and the vertex shader carries it across
+//  - the SD signature writes itself in thin rings, is drawn off as one thread and wound into a ring
+//    of double helix; its two strands part into the two hemispheres, and each grows and folds the
+//    way the cortex was grown in the first place (opening.js plays that growth back)
 //  - the glow is cortex.js solved live: waves in excitable tissue, set off at random, by the
 //    long fibres, or by the pointer
 //  - scrolling dives to the brain stem; the spinal cord (nerve.js) then runs down behind every
@@ -10,9 +11,9 @@
 //  - an HDR frame with bloom, then one grading pass (tone map, haze, grain)
 // Loaded only through canRun3D() → import(); the still image stays otherwise.
 import {
-  AdditiveBlending, BackSide, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, CubicBezierCurve3,
+  AdditiveBlending, BackSide, ClampToEdgeWrapping, DataTexture, DataUtils, LinearFilter, RepeatWrapping, RGBAFormat, BoxGeometry, BufferAttribute, BufferGeometry, CatmullRomCurve3, Color, CubicBezierCurve3,
   DirectionalLight, DynamicDrawUsage, HalfFloatType, IcosahedronGeometry, InstancedBufferAttribute, InstancedBufferGeometry,
-  MathUtils, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
+  MathUtils, Matrix3, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera, PlaneGeometry, PMREMGenerator,
   Points, Quaternion, Scene, ShaderMaterial, Vector2, Vector3, WebGLRenderer, WebGLRenderTarget,
 } from 'three';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -24,11 +25,13 @@ import { ARTWORK, hemisphere, lowerRings, outward } from './neuroMath.js';
 import { makeNerve, SIGNAL_GLSL } from './nerve.js';
 import { diveAt, focusAt, pageBox, readLayout } from './nervePath.js';
 import PATH from './neuroPath.js';
+import { growthTable, LENGTH, SHOT, shotAt } from './opening.js';
 import SIGN from './signPath.js';
 
 const POSE = { x: 0.14, y: -1.02, z: 0.02 }; // the brain faces the headline, turned a little to the viewer
 const ZOOM = 2.4; // how much the brain grows while diving to its stem
 const STEM = new Vector3(0, -1.06, -0.37); // where the brain stem ends
+const STEM_WAY = new Vector3(0, -0.66, -0.40).normalize(); // and the way it runs there
 const FOV = 26, DISTANCE = 5.6;
 const ease = (t) => { t = MathUtils.clamp(t, 0, 1); return t * t * t * (t * (t * 6 - 15) + 10); };
 
@@ -86,7 +89,7 @@ function layRings({ fold, low, sign }) {
   const a = { aFrom: [], aFromQ: [], aTo: [], aToQ: [], aMore: [] }; // signature place+width, turn; brain place+width, turn; heights, u, part
   const X = new Vector3(), Y = new Vector3(), Z = new Vector3(), m = new Matrix4(), q = new Quaternion();
   const push = (slot, u, part, p, w, h) => {
-    const { p: from, r, q: q0 } = pen(slot / (fold * 2));
+    const { p: from, r, q: q0 } = pen(Math.max(0, slot) / (fold * 2));
     q.setFromRotationMatrix(m.makeBasis(X, Y, Z));
     if (q.dot(q0) < 0) q.set(-q.x, -q.y, -q.z, -q.w);
     a.aFrom.push(from.x, from.y, from.z, r); a.aFromQ.push(q0.x, q0.y, q0.z, q0.w);
@@ -101,9 +104,9 @@ function layRings({ fold, low, sign }) {
     const swell = 1 + 0.07 * Math.sin(u * 61) + 0.05 * Math.sin(u * 143 + 2);
     push(i * 2 + (side > 0 ? 0 : 1), u, side > 0 ? 0 : 1, p, 0.083 * swell, 0.098 * swell);
   }
-  lowerRings(low).forEach((r, i) => {
+  lowerRings(low).forEach((r) => {
     X.set(1, 0, 0); Z.set(0, Math.cos(r.tilt), -Math.sin(r.tilt)); Y.crossVectors(Z, X);
-    push(Math.round((i / lowerRings(low).length) * fold * 2), r.u, 2 + r.part, new Vector3(0, r.y, r.z), r.w, r.d);
+    push(-1, r.u, 2 + r.part, new Vector3(0, r.y, r.z), r.w, r.d);
   });
   return { a, total };
 }
@@ -177,19 +180,25 @@ function studio() {
   return { scene: s, dispose() { parts.forEach((m) => m.material.dispose()); box.dispose(); card.dispose(); } };
 }
 
-/** Throws the finished 3D picture out of focus and dims it; a spiral of samples makes an even, round blur. */
+/** The wires to the titles come in here, sharp, behind the (soft) outline of the cord: its alpha hides them.
+ *  Throws the finished 3D picture out of focus and dims it; a spiral of samples makes an even, round blur. */
 const SOFTEN = {
-  uniforms: { tDiffuse: { value: null }, uStep: { value: new Vector2() }, uLight: { value: 1 } },
+  uniforms: { tDiffuse: { value: null }, uStep: { value: new Vector2() }, uLight: { value: 1 }, uHush: { value: 0 }, tWires: { value: null } },
   vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
   fragmentShader: `
-    uniform sampler2D tDiffuse; uniform vec2 uStep; uniform float uLight; varying vec2 vUv;
+    uniform sampler2D tDiffuse, tWires; uniform vec2 uStep; uniform float uLight, uHush; varying vec2 vUv;
     void main(){
-      vec3 c = texture2D(tDiffuse, vUv).rgb; float sum = 1.0;
-      for (int i = 1; i < 22; i++) {
-        float r = sqrt(float(i) / 21.0), a = float(i) * 2.39996, w = 1.0 - 0.6 * r * r;
-        c += min(texture2D(tDiffuse, vUv + uStep * r * vec2(cos(a), sin(a))).rgb, vec3(4.0)) * w; sum += w;
+      vec4 all = texture2D(tDiffuse, vUv); float sum = 1.0;
+      for (int i = 1; i < 40; i++) {
+        float r = sqrt(float(i) / 39.0), a = float(i) * 2.39996, w = 1.0 - 0.6 * r * r;
+        all += min(texture2D(tDiffuse, vUv + uStep * r * vec2(cos(a), sin(a))), vec4(4.0)) * w; sum += w;
       }
-      gl_FragColor = vec4(c / sum * uLight, 1.0);
+      vec3 c = all.rgb / sum;
+      float peak = max(c.r, max(c.g, c.b));
+      c /= 1.0 + uHush * 2.6 * max(peak - 0.16, 0.0);                  // bright passages are held down, the dark ones stay
+      c = mix(c, vec3(c.r, c.r * 0.075, c.r * 0.03), uHush * 0.7);     // and orange light settles back to deep red
+      c = c * uLight + texture2D(tWires, vUv).rgb * (1.0 - smoothstep(0.34, 0.85, all.a / sum));
+      gl_FragColor = vec4(c, 1.0);
     }`,
 };
 
@@ -240,7 +249,9 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   for (const [name, list] of Object.entries(a)) ring.setAttribute(name, new InstancedBufferAttribute(new Float32Array(list), 4));
   const heat = new InstancedBufferAttribute(new Float32Array(total * 2), 2); heat.setUsage(DynamicDrawUsage);
   ring.setAttribute('aHeat', heat);
-  const uniforms = { uTime: { value: 0 }, uFold: { value: 1 }, uWrite: { value: 1 }, uWire: { value: size.thick }, uDive: { value: 0 }, uShift: { value: new Vector3() } };
+  const table = growthTable(), film = new DataTexture(Uint16Array.from(table.data, (v) => DataUtils.toHalfFloat(v)), table.width, table.height, RGBAFormat, HalfFloatType);
+  film.wrapS = RepeatWrapping; film.wrapT = ClampToEdgeWrapping; film.minFilter = LinearFilter; film.magFilter = LinearFilter; film.needsUpdate = true;
+  const uniforms = { uTime: { value: 0 }, uFold: { value: 1 }, uWrite: { value: 1 }, uLift: { value: 1 }, uCoil: { value: 1 }, uPart: { value: 1 }, uGrow: { value: 1 }, uStem: { value: 1 }, uFront: { value: 1e4 }, uHush: { value: 0 }, uSpin: { value: 0 }, uFacing: { value: new Matrix3() }, uFilm: { value: film }, uWire: { value: size.thick }, uDive: { value: 0 }, uShift: { value: new Vector3() }, uTip: { value: new Vector3() }, uTipWay: { value: new Vector3(0, -1, 0) } };
   const ribbed = (cord) => {
     const m = new MeshStandardMaterial({ color: new Color('#a50f02'), roughness: 0.27, metalness: 0.2, envMapIntensity: 1.5 });
     if (cord) m.defines.CORD = 1;
@@ -252,44 +263,102 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     sh.vertexShader = sh.vertexShader
       .replace('#include <common>', `#include <common>
         attribute vec4 aFrom, aFromQ, aTo, aToQ, aMore; attribute vec2 aHeat;
-        uniform float uTime, uFold, uWrite, uWire, uDive; uniform vec3 uShift; varying vec2 vHeat; varying float vOpen;
+        uniform float uTime, uFold, uWrite, uWire, uDive, uLift, uCoil, uPart, uGrow, uStem, uFront, uHush, uSpin; uniform mat3 uFacing; uniform sampler2D uFilm; uniform vec3 uShift, uTip, uTipWay; varying vec2 vHeat; varying float vOpen;
         #define ZOOM ${ZOOM.toFixed(2)}
         ${SIGNAL_GLSL}
-        vec3 turn(vec4 q, vec3 v){ return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }`)
+        vec3 turn(vec4 q, vec3 v){ return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+        float ease5(float t){ t = clamp(t, 0.0, 1.0); return t * t * t * (t * (t * 6.0 - 15.0) + 10.0); }
+        #ifndef CORD
+        const vec3 HEART = vec3(0.0, 0.12, 0.0);
+        // which way a strand lies from the middle of its coil
+        vec3 around(float v, float side){
+          float a = 6.28318 * v + uSpin, b = 6.28318 * 9.0 * v - uSpin * 2.6 + side * 3.14159;
+          return vec3(sin(b), cos(b) * sin(a), cos(b) * cos(a));
+        }
+        // one closed double helix standing in the plane between the hemispheres; side picks the strand
+        vec3 helix(float v, float side){
+          float a = 6.28318 * v + uSpin, coil = 0.185 * ease5(uCoil * 1.5 - v * 0.5);
+          return HEART + 0.70 * vec3(0.0, sin(a), cos(a)) + coil * around(v, side);
+        }
+        // the fold line as it was at a moment of its growth
+        vec3 grown(float v, float side){
+          vec3 p = texture2D(uFilm, vec2(v + 0.5 / ${table.width}.0, mix(0.5, ${table.height}.0 - 0.5, uGrow) / ${table.height}.0)).xyz;
+          p.x *= 1.0 - 2.0 * side; return p;
+        }
+        vec3 strand(float v, float side){ return mix(helix(v, side), grown(v, side), uPart); }
+        #endif`)
       .replace('#include <beginnormal_vertex>', `
         #ifdef CORD
-        float k = uDive, hot = signalAt(aMore.z, uTime);                         // u is the distance from the stem here
+        float k = uDive, hot = signalAt(aMore.z, uTime) * (1.0 - 0.72 * uHush);                         // u is the distance from the stem here
         vec4 q = normalize(mix(aFromQ, aToQ, k));
         float rad = mix(aMore.x, aMore.y, k) * (1.0 + 0.10 * hot + 0.05 * sin(aMore.z * 9.0 - uTime * 1.3));
-        vec3 objectNormal = turn(q, normal);
-        vec3 at = mix(aFrom.xyz, aTo.xyz, k) + uShift * exp(-aMore.z * 2.6);      // the top follows the stem as it sways
+        float out1 = smoothstep(0.0, 0.55, uFront - aMore.z), tipHot = out1 * exp(-max(uFront - aMore.z, 0.0) * 1.7);  // it flows out of the stem, hot at the end
+        rad *= out1;
+        // The top carries on from the stem wherever that points at this moment: straight on at first, then
+        // easing into the cord's own way. dirZ is the slope of exactly that curve, so the rings stay square to it.
+        float s = mix(aMore.w, aMore.z, k), reach = mix(0.95, 2.1, k), x = clamp(s / reach, 0.0, 1.0);   // s: how far down the cord, as it lies now
+        float own = x * x * x * (x * (x * 6.0 - 15.0) + 10.0), ownRate = x < 1.0 ? 30.0 * x * x * (x - 1.0) * (x - 1.0) / reach : 0.0;
+        vec3 sway = uShift * exp(-s * 2.6), path = mix(aFrom.xyz, aTo.xyz, k) + sway, on = uTip + uTipWay * s;
+        vec3 at = mix(on, path, own);
+        vec3 dirZ = normalize(mix(uTipWay, turn(q, vec3(0.0, 0.0, 1.0)) - 2.6 * sway, own) + ownRate * (path - on));
+        vec3 dirX = normalize(cross(dirZ, vec3(0.0, 0.0, 1.0))), dirY = cross(dirZ, dirX);
+        mat3 face = mat3(dirX, dirY, dirZ);
+        vec3 objectNormal = face * normal;
         #else
-        float u = aMore.z, part = aMore.w;
-        float along = part < 1.5 ? u : part < 2.5 ? u * 0.556 : 0.556 + u * 0.444;  // place in the signature
-        float late = part > 1.5 ? 0.75 : 0.5 + 0.5 * sin(u * 6.2832);            // the fold runs along the line
-        float k = clamp(uFold * 1.7 - late * 0.7, 0.0, 1.0); k = k * k * k * (k * (k * 6.0 - 15.0) + 10.0);
-        vec4 q = normalize(mix(aFromQ, aToQ, k));
-        vec2 oval = mix(vec2(aFrom.w, aMore.x), vec2(aTo.w, aMore.y), k);
-        oval *= 1.0 + mix(0.0, 0.025 * sin(u * 150.0 - uTime * 1.4) + 0.12 * aHeat.x, k);
-        vec3 objectNormal = turn(q, normalize(vec3(normal.xy / max(oval / max(oval.x, oval.y), 0.25), normal.z)));
-        vec3 at = mix(aFrom.xyz, aTo.xyz, k);
-        float mid = 4.0 * k * (1.0 - k), sw = mid * 0.9;                          // halfway it swings wide and round
-        at.xz = mat2(cos(sw), -sin(sw), sin(sw), cos(sw)) * at.xz; at *= 1.0 + 0.28 * mid;
-        float ink = smoothstep(0.0, 0.012, uWrite * 1.02 - along);                // not written yet: no size
+        float u = aMore.z, part = aMore.w, k = 1.0, ink = 1.0, heatUp = 0.0, groove = 1.0;
+        vec2 oval = vec2(aTo.w, aMore.y);
+        vec3 at = aTo.xyz, dirX = turn(aToQ, vec3(1.0, 0.0, 0.0)), dirY = turn(aToQ, vec3(0.0, 1.0, 0.0)), dirZ = turn(aToQ, vec3(0.0, 0.0, 1.0));
+        if (part < 1.5) {
+          float settled = smoothstep(0.86, 1.0, uGrow) * step(0.999, uPart);       // from the film to the exact brain
+          if (settled < 1.0) {
+            // along the strand, and away from its middle
+            float e = 0.0016; vec3 p = strand(u, part), ahead = strand(u + e, part) - strand(u - e, part);
+            vec3 up = mix(around(u, part), normalize((p - vec3(sign(aTo.x) * 0.3, 0.1, 0.0)) / vec3(0.3, 0.5, 1.0)), uPart);
+            vec2 slim = mix(vec2(0.034), mix(vec2(0.05), vec2(0.083, 0.098), uGrow), uPart);
+            at = mix(p, at, settled); oval = mix(slim, oval, settled);
+            dirZ = mix(normalize(ahead), dirZ, settled); dirY = mix(up, dirY, settled);
+            // the signature, kept facing the viewer while the brain turns behind it. The thread leaves it
+            // from the first stroke to the last, sweeping out toward the viewer on its way into the ring
+            float go = ease5(uLift * 1.8 - u * 0.8), arc = sin(3.14159 * go);
+            vec3 sign0 = uFacing * aFrom.xyz;
+            at = mix(sign0, at, go) + arc * 0.45 * (uFacing * vec3(0.0, 0.0, 1.0));
+            oval = mix(vec2(aFrom.w, aMore.x), oval, go);
+            dirZ = mix(uFacing * turn(aFromQ, vec3(0.0, 0.0, 1.0)), dirZ, go); dirY = mix(uFacing * turn(aFromQ, vec3(0.0, 1.0, 0.0)), dirY, go);
+            ink = smoothstep(0.0, 0.012, uWrite * 1.02 - u);                        // not written yet: no size
+            k = settled;
+            // short strands hold their rings so close that they would melt into a tube: bunch them into coils
+            float coils = cos(u * 6.28318 * ${Math.round(size.fold / 6)}.0), bunch = go * (1.0 - smoothstep(0.30, 0.85, uGrow));
+            groove = mix(1.0, smoothstep(-0.9, 0.5, coils), bunch); oval *= mix(1.0, 0.80 + 0.20 * smoothstep(-0.6, 0.6, coils), bunch);
+            // white-hot while it moves, pulses racing round the helix, cooling as the folds set
+            float race = exp(-fract(uTime * 1.5 - u * 5.0 + part * 0.5) * 5.0);
+            heatUp = mix(0.30 + 0.1 * sin(u * 20.0 - uTime * 5.0), 0.10 + 0.30 * arc + 0.62 * race, go) * (1.0 - smoothstep(0.35, 1.0, uGrow)) * (1.0 - settled);
+            heatUp = max(heatUp, exp(-pow((uWrite * 1.02 - u) * 26.0, 2.0)) * step(uWrite, 0.999));
+          }
+        } else if (uStem < 1.0) {
+          // the cerebellum swells out leaf by leaf; the stem runs down out of it, ring after ring
+          float here = part < 2.5 ? u * 0.35 : 0.2 + u * 0.8, born = ease5((uStem * 1.45 - here) / 0.45);
+          ink = born; heatUp = 0.75 * (1.0 - born) * step(0.001, born) + 0.35 * sin(3.14159 * born);
+          vec3 root = vec3(0.0, -0.36, -0.22);
+          at = mix(root, at, part < 2.5 ? 0.5 + 0.5 * born : born);
+        }
+        dirZ = normalize(dirZ + vec3(1e-4)); dirY = normalize(dirY - dirZ * dot(dirY, dirZ) + vec3(1e-5)); dirX = cross(dirY, dirZ);
+        mat3 face = mat3(dirX, dirY, dirZ);
+        oval *= 1.0 + (0.025 * sin(u * 150.0 - uTime * 1.4) + 0.12 * aHeat.x) * k;
+        vec3 objectNormal = face * normalize(vec3(normal.xy / max(oval / max(oval.x, oval.y), 0.25), normal.z));
         #endif`)
       .replace('#include <begin_vertex>', `
         #ifdef CORD
-        vec3 transformed = at + turn(q, vec3(position.xy * rad, 0.0) + normal * (0.0022 + rad * 0.062));
-        vHeat = vec2(min(hot, 1.0) * 0.96, 0.0);
-        vOpen = mix(0.10, 0.92, smoothstep(-0.95, 0.75, turn(q, position).z));
+        vec3 transformed = at + face * (vec3(position.xy * rad, 0.0) + normal * (0.0022 * out1 + rad * 0.062));
+        vHeat = vec2(min(max(hot * smoothstep(0.3, 1.6, uFront - aMore.z), tipHot), 1.0) * 0.96, 0.0);
+        vOpen = mix(0.10, 0.92, smoothstep(-0.95, 0.75, (face * position).z));
         #else
-        vec3 transformed = at + turn(q, vec3(position.xy * oval, 0.0) + normal * uWire * mix(0.9, 1.0, k) * (1.0 + 0.5 * aHeat.x)) * ink;
-        float nib = exp(-pow((uWrite * 1.02 - along) * 26.0, 2.0)) * step(uWrite, 0.999);
-        vHeat = aHeat * k + vec2(max(nib, 0.30 + 0.1 * sin(along * 20.0 - uTime * 5.0)) * (1.0 - k), 0.0);
-        if (part > 2.5) vHeat.x = max(vHeat.x, 0.96 * k * min(1.0, signalAt((u - 1.0) * 0.78 * mix(1.0, ZOOM, uDive), uTime)));  // the stem passes signals on to the cord
-        float dip = part < 1.5 ? mix(0.1, 1.0, smoothstep(-0.5, 0.8, position.y)) : 0.5;
-        vOpen = mix(1.0, dip, k) * mix(0.1, 1.0, smoothstep(-0.8, 0.55, (modelMatrix * vec4(at, 1.0)).z - 0.9 * uDive));
-        if (part > 2.5) vOpen = mix(vOpen, mix(0.10, 0.92, smoothstep(-0.95, 0.75, normalize(normalMatrix * turn(q, position)).z)), k);
+        vec3 transformed = at + face * (vec3(position.xy * oval, 0.0) + normal * uWire * mix(0.9, 1.0, k) * (1.0 + 0.5 * aHeat.x)) * ink;
+        vHeat = aHeat * k + vec2(heatUp, 0.0); vHeat.x *= mix(0.35, 1.0, groove);
+        if (part > 2.5) vHeat.x = max(vHeat.x, (0.96 - 0.69 * uHush) * smoothstep(0.9, 1.0, uStem) * min(1.0, signalAt((u - 1.0) * 0.78 * mix(1.0, ZOOM, uDive), uTime)));  // the stem passes signals on to the cord
+        float dip = part < 1.5 ? mix(0.1, 1.0, smoothstep(-0.5, 0.8, position.y)) : 0.5, shut = part < 1.5 ? uPart * smoothstep(0.2, 0.9, uGrow) : 1.0;
+        vOpen = mix(1.0, dip, shut) * mix(0.1, 1.0, smoothstep(-0.8, 0.55, (modelMatrix * vec4(at, 1.0)).z - 0.9 * uDive));
+        vOpen *= mix(0.10, 1.0, groove);
+        if (part > 2.5) vOpen = mix(vOpen, mix(0.10, 0.92, smoothstep(-0.95, 0.75, normalize(normalMatrix * (face * position)).z)), 1.0);
         #endif`);
     sh.fragmentShader = sh.fragmentShader
       .replace('#include <common>', '#include <common>\nvarying vec2 vHeat; varying float vOpen;')
@@ -318,7 +387,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   const fibres = layFibres(points, size.fibres);
   const cortex = makeCortex(points, fibres.pairs);
   const fibreMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, defines: { COUNT: fibres.pairs.length },
+    transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true, defines: { COUNT: fibres.pairs.length },
     uniforms: { uAge: { value: cortex.age }, uOn: { value: 0 } },
     vertexShader: `attribute vec2 aInfo; uniform float uAge[COUNT]; varying float vT, vAge;
       void main(){ vT = aInfo.x; vAge = uAge[int(aInfo.y + 0.5)]; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
@@ -326,7 +395,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
       void main(){
         float ends = smoothstep(0.0, 0.08, vT) * smoothstep(1.0, 0.92, vT), d = vAge - vT;
         float run = vAge < 0.0 ? 0.0 : step(0.0, d) * exp(-d * 4.5), head = vAge < 0.0 ? 0.0 : exp(-d * d * 900.0);
-        gl_FragColor = vec4((vec3(0.5, 0.045, 0.012) * 0.28 * ends + vec3(1.0, 0.22, 0.04) * run * 1.8 + vec3(1.0, 0.8, 0.6) * head * 7.0) * uOn, 1.0);
+        gl_FragColor = vec4((vec3(0.5, 0.045, 0.012) * 0.28 * ends + vec3(1.0, 0.22, 0.04) * run * 1.8 + vec3(1.0, 0.8, 0.6) * head * 7.0) * uOn, 0.0);
       }`,
   });
   const threads = new Mesh(fibres.geometry, fibreMat); threads.frustumCulled = false;
@@ -353,7 +422,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   for (let i = 0; i < seeds.length; i++) seeds[i] = random();
   const dust = new BufferGeometry(); dust.setAttribute('position', new BufferAttribute(seeds, 3));
   const dustMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uTime: uniforms.uTime, uPx: { value: 1 }, uOn: { value: 0 }, uEye: { value: new Vector3(0, 0, 9) } },
+    transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true, uniforms: { uTime: uniforms.uTime, uPx: { value: 1 }, uOn: { value: 0 }, uEye: { value: new Vector3(0, 0, 9) } },
     vertexShader: `uniform float uTime, uPx; uniform vec3 uEye; varying float vA; // uEye: middle of the view, width of the field
       varying vec3 vC;
       void main(){
@@ -369,22 +438,22 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
         vC = mix(vec3(1.0, 0.12, 0.02), vec3(1.0, 0.5, 0.25), position.z);
       }`,
     fragmentShader: `uniform float uOn; varying float vA; varying vec3 vC;
-      void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * vA * uOn * 0.8 * smoothstep(1.0, 0.75, r), 1.0); }`,
+      void main(){ float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vC * vA * uOn * 0.8 * smoothstep(1.0, 0.75, r), 0.0); }`,
   });
   const embers = new Points(dust, dustMat); embers.frustumCulled = false;
   if (!still) scene.add(embers);
 
   // ----- the frame: HDR, bloom, grade
-  let composer, bloom, grade, soften;
+  let composer, bloom, grade, soften, wiring;
   const sharp = new Scene(); // the wires to the titles: never blurred
   if (!still) {
     composer = new EffectComposer(renderer, new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }));
     bloom = new UnrealBloomPass(new Vector2(4, 4), 0.42, 0.55, 0.9);
     grade = new ShaderPass(GRADE);
     soften = new ShaderPass(SOFTEN);
-    const wiring = new RenderPass(sharp, camera); wiring.clear = false; wiring.clearDepth = true;
+    wiring = new WebGLRenderTarget(4, 4, { type: HalfFloatType, samples: 4 }); soften.uniforms.tWires.value = wiring.texture;
     sharp.add(...nerve.wires);
-    composer.addPass(new RenderPass(scene, camera)); composer.addPass(soften); composer.addPass(wiring); composer.addPass(bloom); composer.addPass(grade);
+    composer.addPass(new RenderPass(scene, camera)); composer.addPass(soften); composer.addPass(bloom); composer.addPass(grade);
   } else { renderer.toneMapping = 4; renderer.toneMappingExposure = 1.12; } // ACES filmic
 
   // ----- pointer: the brain leans toward it, and wherever it passes a wave starts
@@ -430,7 +499,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     if (drawn !== `${W} ${H} ${ratio}`) {
       drawn = `${W} ${H} ${ratio}`;
       renderer.setPixelRatio(ratio); renderer.setSize(W, H, false);
-      composer?.setPixelRatio(ratio); composer?.setSize(W, H);
+      composer?.setPixelRatio(ratio); composer?.setSize(W, H); wiring?.setSize(Math.round(W * ratio), Math.round(H * ratio));
     }
     renderer.domElement.style.height = `${H}px`;
     camera.fov = MathUtils.radToDeg(2 * Math.atan(Math.tan(MathUtils.degToRad(FOV / 2)) * (H / b.h)));
@@ -453,7 +522,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     tip1.copy(nerve.top());
   };
   /** The way the stem points where it ends, in the hero and after the dive: the cord carries on from there. */
-  const along = (dive) => new Vector3(0, -0.855, -0.518).applyEuler(group.rotation.set(POSE.x, POSE.y + dive * TURN, POSE.z)).normalize();
+  const along = (dive) => STEM_WAY.clone().applyEuler(group.rotation.set(POSE.x, POSE.y + dive * TURN, POSE.z));
   const REST_Y = 0.06, TURN = 0.86;
   const ro = new ResizeObserver(() => { resize(); }); ro.observe(root); resize();
   const relay = () => { stale = true; };
@@ -475,10 +544,10 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     seen = 0; spent = 0;
   };
 
-  // opening shot: the signature is written, folds up, and the brain wakes
-  const WRITE = 1.0, START = 1.2, FOLD = 2.5;
-  let t0 = performance.now(), time = still ? 20 : opening ? 0 : START + FOLD, ready = false;
+  // the opening shot runs on its own clock (opening.js); skipped, everything is simply in place
+  let t0 = performance.now(), time = still ? 20 : opening ? 0 : LENGTH, clock = time, ready = false, woken = !opening;
   if (still) { for (let i = 0; i < 90; i++) cortex.advance(1 / 30); }
+  const turnBack = new Matrix4();
   const frame = (now) => {
     if (ready && !still) watch(now - t0);
     const dt = Math.min(0.05, Math.max(0, (now - t0) / 1000)); t0 = now; if (ready) time += dt;
@@ -487,15 +556,17 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     renderer.domElement.style.transform = still ? '' : `translate3d(0,${S - OVER}px,0)`;
     camera.position.set(0, -S * unit, distance);
 
-    const opened = ease((time - START) / FOLD);
-    fold = opened;
-    const awake = MathUtils.smoothstep(fold, 0.9, 1);
+    if (ready) clock += dt * (1 + 1.6 * Math.min(1, dive * 3)); // someone already scrolling should not have to wait for the cord
+    const shot = shotAt(still ? 1e3 : clock);
+    const opened = ease((clock - SHOT.lift[0]) / (SHOT.grow[1] - SHOT.lift[0]));
+    fold = shot.grow;
+    const awake = MathUtils.smoothstep(clock, SHOT.grow[1] - 0.15, SHOT.grow[1] + 0.9);
     cur.x = MathUtils.damp(cur.x, target.x, 2.6, dt); cur.y = MathUtils.damp(cur.y, target.y, 2.6, dt);
-    const calm = Math.max(0, time - START - FOLD * 0.8), easy = 1 - 0.75 * dive;
+    const calm = Math.max(0, clock - SHOT.grow[1] + 0.3), easy = 1 - 0.75 * dive;
     group.rotation.set(
-      POSE.x * opened + (Math.sin(calm * 0.4) * 0.04 + cur.y * 0.14) * easy,
-      POSE.y * opened + (Math.sin(calm * 0.2) * 0.36 + cur.x * 0.22) * easy + (1 - opened) * (0.22 - time * 0.16) + dive * TURN,
-      POSE.z * opened,
+      POSE.x + (1 - opened) * 0.22 + (Math.sin(calm * 0.4) * 0.04 + cur.y * 0.14) * easy,
+      POSE.y + (Math.sin(calm * 0.2) * 0.36 + cur.x * 0.22) * easy - (1 - opened) * 1.75 + dive * TURN,
+      POSE.z,
     );
     // in the hero the brain floats round its middle; diving, it hangs from the end of its stem, which
     // moves to the top of the cord while everything grows
@@ -507,14 +578,20 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     if (nerve) {
       uniforms.uShift.value.copy(tip0).lerp(tip1, dive).sub(tip).negate();
       uniforms.uDive.value = dive;
-      [...nerve.objects, ...nerve.wires].forEach((o) => { o.visible = opened > 0.98; });
+      uniforms.uTip.value.copy(tip); uniforms.uTipWay.value.copy(STEM_WAY).applyEuler(group.rotation);
+      uniforms.uFront.value = nerve.uniforms.uFront.value = shot.cord;
+      [...nerve.objects, ...nerve.wires].forEach((o) => { o.visible = uniforms.uFront.value > 0; });
     }
     const seen3D = tip.y > camera.position.y - (view - cy + 60) * unit && -(tip.y / unit) + cy > S - OVER - 40; // is any of the brain on screen?
     group.visible = still || seen3D;
 
-    const body = MathUtils.smoothstep(fold, 0.72, 0.94);
+    const body = MathUtils.smoothstep(fold, 0.74, 0.97);
     bodies.forEach((b) => { b.visible = body > 0.01; b.scale.setScalar(0.5 + 0.5 * body); });
-    uniforms.uTime.value = time; uniforms.uFold.value = fold; uniforms.uWrite.value = still ? 1 : MathUtils.clamp(time / WRITE, 0, 1);
+    uniforms.uTime.value = time; uniforms.uFold.value = fold; uniforms.uWrite.value = shot.write; uniforms.uLift.value = shot.lift; uniforms.uCoil.value = shot.coil;
+    uniforms.uPart.value = shot.part; uniforms.uGrow.value = shot.grow; uniforms.uStem.value = shot.stem;
+    uniforms.uSpin.value = -7.5 * (1 - ease((clock - SHOT.lift[0]) / (SHOT.part[1] - SHOT.lift[0]))); // the helix turns, and stops where the strands part
+    uniforms.uFacing.value.setFromMatrix4(turnBack.makeRotationFromEuler(group.rotation).transpose());
+    if (!woken && clock > SHOT.grow[1] - 0.2) { woken = true; cortex.poke(0.45, 0.35, 0.75, 0.19); cortex.poke(-0.45, 0.35, 0.75, 0.19); } // the first thought
     if (group.visible) {
       if (awake > 0 && !still) cortex.advance(dt);
       warm();
@@ -524,12 +601,13 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     dustMat.uniforms.uOn.value = MathUtils.smoothstep(time, 0, 1.6);
     dustMat.uniforms.uEye.value.x = (W / 2 - cx) * unit; dustMat.uniforms.uEye.value.y = camera.position.y;
     if (composer) {
-      const { blur, light } = focusAt(S, heroH, aiH);
+      const { blur, light, hush } = focusAt(S, heroH, aiH);
       soften.enabled = blur > 0.02;
-      soften.uniforms.uStep.value.set(blur / W, blur / H); soften.uniforms.uLight.value = light;
+      soften.uniforms.uStep.value.set(blur / W, blur / H); soften.uniforms.uLight.value = light; soften.uniforms.uHush.value = hush; uniforms.uHush.value = nerve.uniforms.uHush.value = hush;
       const mid = S + view * 0.5, gx = cx + (nerve.xAt(mid) - cx) * dive, gy = cy + (view * 0.5 - cy) * dive;
       grade.uniforms.uFocus.value.set(gx / W, 1 - (gy + OVER) / H);
-      grade.uniforms.uTime.value = time; grade.uniforms.uGlow.value = 0.25 * Math.sin(time * 0.8) + 4 * opened * (1 - opened);
+      grade.uniforms.uTime.value = time; grade.uniforms.uGlow.value = 0.25 * Math.sin(time * 0.8) + 2.4 * opened * (1 - opened) + 1.1 * shot.lift * (1 - shot.grow);
+      if (soften.enabled) { renderer.setRenderTarget(wiring); renderer.clear(); renderer.render(sharp, camera); renderer.setRenderTarget(null); }
       composer.render(dt);
     } else renderer.render(scene, camera);
     if (!ready) { ready = true; onReady?.(renderer.domElement); }
@@ -547,7 +625,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
       renderer.setAnimationLoop(null); io.disconnect(); ro.disconnect();
       document.removeEventListener('visibilitychange', sync); document.removeEventListener('toggle', relay, true);
       section.removeEventListener('pointermove', onMove); section.removeEventListener('pointerdown', onMove); section.removeEventListener('pointerleave', onLeave);
-      for (const x of [nerve, cordMetal, ring, metal, dark, fibres.geometry, fibreMat, dust, dustMat, env, pmrem, bloom, grade, soften, composer, ...bodies.map((b) => b.geometry)]) x?.dispose();
+      for (const x of [film, nerve, cordMetal, ring, metal, dark, fibres.geometry, fibreMat, dust, dustMat, env, pmrem, bloom, grade, soften, wiring, composer, ...bodies.map((b) => b.geometry)]) x?.dispose();
       renderer.dispose(); renderer.domElement.remove();
     },
   };

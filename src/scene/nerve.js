@@ -58,30 +58,32 @@ const turnTo = (T, q, m = new Matrix4(), X = new Vector3(), Y = new Vector3()) =
  * world(x, y): page pixels → scene units.
  */
 export function makeNerve({ ring, metal, mobile }) {
-  const uniforms = { uTime: { value: 0 }, uOn: { value: 0 }, uDraw: { value: new Float32Array(4) }, uSoft: { value: mobile ? 0.62 : 1 } };
+  const uniforms = { uTime: { value: 0 }, uFront: { value: 1e4 }, uHush: { value: 0 }, uOn: { value: 0 }, uDraw: { value: new Float32Array(4) }, uSoft: { value: mobile ? 0.62 : 1 } };
   const glowMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms,
+    transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true, uniforms,
     vertexShader: `attribute vec4 aInfo; attribute float aGlow; uniform float uDraw[4]; varying vec4 vI; varying float vG, vDraw;
       void main(){ vI = aInfo; vG = aGlow; vDraw = aInfo.z > 1.5 ? uDraw[int(aInfo.w + 0.5)] : 1.0; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`,
-    fragmentShader: `uniform float uTime, uOn, uSoft; varying vec4 vI; varying float vG, vDraw; ${SIGNAL_GLSL}
+    fragmentShader: `uniform float uTime, uOn, uSoft, uFront, uHush; varying vec4 vI; varying float vG, vDraw; ${SIGNAL_GLSL}
       void main(){
+        if (vI.y > uFront) discard;                          // the cord has not come down this far yet
         float s = signalAt(vI.y, uTime);
         vec3 c;
         if (vI.z > 1.5) {                                   // a wire to a title
           if (vI.x > vDraw) discard;
           float tip = exp(-(vDraw - vI.x) * 26.0) * (1.0 - smoothstep(0.97, 1.0, vDraw));
           c = vec3(0.62, 0.06, 0.016) * 0.62 + vec3(1.0, 0.2, 0.035) * (s * 1.7 + tip * 2.4) + vec3(1.0, 0.66, 0.4) * (pow(s, 6.0) * 3.4 + tip * tip * 3.0);
+          c *= 1.0 - 0.45 * uHush;
         } else {
           c = vec3(0.5, 0.04, 0.012) * 0.34 + vec3(1.0, 0.17, 0.03) * s * 1.15 + vec3(1.0, 0.55, 0.28) * pow(s, 6.0) * 1.7;
-          c *= uOn * uSoft;
+          c = mix(c, vec3(0.5, 0.04, 0.012) * (0.34 + 0.5 * s), 0.75 * uHush) * uOn * uSoft;
         }
-        gl_FragColor = vec4(c * vG * (vI.z > 1.5 && vI.x < 0.9 ? smoothstep(0.0, 0.07, vI.x) : 1.0), 1.0);
+        gl_FragColor = vec4(c * vG, 0.0); // no alpha: only the cord and the brain hide what lies behind them
       }`,
   });
   const beadMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uPx: { value: 1 } },
+    transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uPx: { value: 1 }, uHush: uniforms.uHush },
     vertexShader: 'attribute float aSize; uniform float uPx; varying float vS; void main(){ vS = aSize; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); gl_PointSize = aSize * uPx; }',
-    fragmentShader: 'varying float vS; void main(){ if (vS <= 0.0) discard; float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(1.0, 0.42, 0.16) * (smoothstep(1.0, 0.2, r) * 1.5 + smoothstep(0.45, 0.0, r) * 2.2), 1.0); }',
+    fragmentShader: 'uniform float uHush; varying float vS; void main(){ if (vS <= 0.0) discard; float r = length(gl_PointCoord - 0.5) * 2.0; gl_FragColor = vec4(vec3(1.0, 0.42, 0.16) * (smoothstep(1.0, 0.2, r) * 1.5 + smoothstep(0.45, 0.0, r) * 2.2) * (1.0 - 0.5 * uHush), 1.0); }',
   });
   const cordGeo = ring(), cord = new Mesh(cordGeo, metal), glow = new Mesh(new BufferGeometry(), glowMat), wire = new Mesh(new BufferGeometry(), glowMat);
   cord.frustumCulled = false; glow.frustumCulled = false; wire.frustumCulled = false;
@@ -107,7 +109,7 @@ export function makeNerve({ ring, metal, mobile }) {
     build(L, tip, world, heading) {
       const plan = cordPlan(L, tip, { mobile });
       // both ends leave the stem the way it points
-      [plan.from, plan.to].forEach((list, k) => { const s = list[0], v = heading[k], u = k ? 0.42 : 0.16, one = world(1, 0).x - world(0, 0).x; list.splice(1, 0, { x: s.x + (v.x * 0.5 * u) / one, y: s.y - (v.y * u) / one, z: s.z + v.z * 0.35 * u, r: s.r }); });
+      [plan.from, plan.to].forEach((list, k) => { const s = list[0], v = heading[k], u = k ? 0.42 : 0.30, one = world(1, 0).x - world(0, 0).x; list.splice(1, 0, { x: s.x + (v.x * u) / one, y: s.y - (v.y * u) / one, z: s.z + v.z * u, r: s.r }); });
       const curve = (list) => {
         const c = new CatmullRomCurve3(list.map((p) => { const v = world(p.x, p.y); v.z = p.z; return v; }), false, 'centripetal');
         const radius = (t) => { const f = t * (list.length - 1), i = Math.min(list.length - 2, Math.floor(f)), k = f - i, e = k * k * (3 - 2 * k); return list[i].r + (list[i + 1].r - list[i].r) * e; };
@@ -124,17 +126,19 @@ export function makeNerve({ ring, metal, mobile }) {
       const distAt = (p) => { let best = line[0], bd = 1e9; for (const l of line) { const d = l.p.distanceToSquared(p); if (d < bd) { bd = d; best = l; } } return best; };
 
       // close enough both in the hero and after the dive, whichever stretches the cord more
-      const rings = [walk[0]], gap = mobile ? 0.32 : 0.21; let full = 0, was = A.c.getPoint(0);
+      const rings = [walk[0]], gap = mobile ? 0.32 : 0.21; let full = 0, was = A.c.getPoint(0); walk[0].inHero = 0;
       for (let i = 1; i <= STEPS; i++) {
         const w = walk[i], f = A.c.getPoint(w.t);
-        full += Math.max((w.dist - walk[i - 1].dist) / B.radius(w.t), f.distanceTo(was) / A.radius(w.t) / (mobile ? 1.5 : 2.1)) / gap; was = f;
+        w.inHero = walk[i - 1].inHero + f.distanceTo(was); // its distance down the cord as it hangs in the hero
+        full += Math.max((w.dist - walk[i - 1].dist) / B.radius(w.t), f.distanceTo(was) / A.radius(w.t) / (1 + (mobile ? 0.5 : 1.1) * Math.min(1, w.inHero / 0.9))) / gap; was = f;
         if (full >= 1) { rings.push(w); full = 0; }
       }
       const a = { aFrom: [], aFromQ: [], aTo: [], aToQ: [], aMore: [] }, q0 = new Quaternion(), q1 = new Quaternion();
-      for (const { t, p, dist: d } of rings) {
+      for (const w of rings) {
+        const { t, p, dist: d } = w;
         const f = A.c.getPoint(t), r0 = A.radius(t), r1 = B.radius(t);
         turnTo(A.c.getTangent(t), q0); turnTo(B.c.getTangent(t), q1); if (q0.dot(q1) < 0) q1.set(-q1.x, -q1.y, -q1.z, -q1.w);
-        a.aFrom.push(f.x, f.y, f.z, r0); a.aFromQ.push(q0.x, q0.y, q0.z, q0.w); a.aTo.push(p.x, p.y, p.z, r1); a.aToQ.push(q1.x, q1.y, q1.z, q1.w); a.aMore.push(r0, r1, d, 9);
+        a.aFrom.push(f.x, f.y, f.z, r0); a.aFromQ.push(q0.x, q0.y, q0.z, q0.w); a.aTo.push(p.x, p.y, p.z, r1); a.aToQ.push(q1.x, q1.y, q1.z, q1.w); a.aMore.push(r0, r1, d, w.inHero);
       }
       for (const [name, list] of Object.entries(a)) cordGeo.setAttribute(name, new InstancedBufferAttribute(new Float32Array(list), 4));
       cordGeo.setAttribute('aHeat', new InstancedBufferAttribute(new Float32Array(rings.length * 2), 2));
@@ -149,7 +153,7 @@ export function makeNerve({ ring, metal, mobile }) {
       const inner = mobile ? 3 : 6;
       for (let s = 0; s < inner; s++) {
         const pts = walk.filter((_, i) => i % 5 === 0).map((w) => around(w, (s / inner) * TWO_PI + w.dist * 2.1 + Math.sin(w.dist * 1.3 + s) * 0.4, B.radius(w.t) * (0.42 + 0.16 * Math.sin(w.dist * 1.7 + s * 2))));
-        tubes.add(pts, () => thin * 1.1, 0, 0, 0, () => 1);
+        tubes.add(pts, () => thin * 1.1, 0, 0, 0, (t) => Math.min(1, Math.max(0, (t * dist - 1.4) / 1.2))); // not at the top, which bends with the stem
       }
       // nerves leave in pairs, hang down and out, divide, and fade into the dark
       const grow = (p0, dir, len, w, d, level, side, dim) => {
@@ -211,7 +215,7 @@ export function makeNerve({ ring, metal, mobile }) {
           const n0 = cables.info.length; cables.add(claw, () => Math.max(0.002, px * 0.6), begin + len, 2, id, (t) => 0.25 + 0.75 * t);
           for (let i = n0; i < cables.info.length; i += 4) cables.info[i] = 0.999; // they light once the wire has arrived
         }
-        return { ...w, pts, dist: begin + len, y: w.points.at(-1)[1] };
+        return { ...w, pts, begin, dist: begin + len, y: w.points.at(-1)[1] };
       });
       hits = wires.map(() => 9);
       glow.geometry.dispose(); glow.geometry = tubes.geometry();
@@ -220,10 +224,10 @@ export function makeNerve({ ring, metal, mobile }) {
 
     /** scroll, view: in page pixels. onHit(dot) fires when a signal lands on a title that is on screen. */
     update(time, scroll, view, dive, onHit) {
-      uniforms.uTime.value = time; uniforms.uOn.value = Math.min(1, Math.max(0, (dive - 0.74) / 0.26));
+      uniforms.uTime.value = time; uniforms.uOn.value = Math.min(1, Math.max(0, (dive - 0.9) / 0.1));
       const P = beadPos.array, S = beadSize.array;
       wires.forEach((w, i) => {
-        const draw = drawAt(w.y, scroll, view) * (i ? 1 : Math.min(1, Math.max(0, (dive - 0.86) / 0.13))), near = w.y > scroll - view * 0.2 && w.y < scroll + view * 1.2;
+        const draw = drawAt(w.y, scroll, view) * Math.min(1, Math.max(0, uniforms.uFront.value - w.begin)) * (i ? 1 : Math.min(1, Math.max(0, (dive - 0.965) / 0.035))), near = w.y > scroll - view * 0.2 && w.y < scroll + view * 1.2;
         uniforms.uDraw.value[i] = draw;
         if (draw > 0.99 && near) {
           const since = sinceSignal(time, w.dist);

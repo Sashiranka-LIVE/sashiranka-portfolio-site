@@ -35,17 +35,17 @@ export function cordPlan(L, tip, { mobile = false } = {}) {
     ];
     return {
       from: [{ ...tip, r: 0.085, z: tip.z }, { x: 0.985 * W, y: L.hero.y + L.hero.h * 0.80, r: 0.085, z: -0.1 }, ...rest],
-      to: [{ x: 0.46 * W, y: ai.y + 120 + art * 0.42, r: 0.170, z: 0 }, { x: 0.50 * W, y: ai.y + 120 + art * 0.72, r: 0.13, z: 0 }, ...rest],
+      to: [{ x: 0.46 * W, y: ai.y + 120 + art * 0.36, r: 0.204, z: 0 }, { x: 0.53 * W, y: ai.y + 120 + art * 0.70, r: 0.15, z: -0.3 }, ...rest],
     };
   }
   const rest = [
-    at(0.262, ai, 0.98, 0.15, 0.05), at(0.318, b, 0.20, 0.115, -0.05), at(0.327, b, 0.62, 0.105, 0), at(0.44, b, 0.99, 0.10, 0.05),
+    at(0.252, ai, 0.98, 0.15, -0.34), at(0.315, b, 0.20, 0.115, -0.12), at(0.327, b, 0.62, 0.105, 0), at(0.44, b, 0.99, 0.10, 0.05),
     at(0.70, w, 0.045, 0.095, 0), at(0.835, w, 0.20, 0.095, -0.05), at(0.80, w, 0.62, 0.09, 0), at(0.64, w, 0.97, 0.09, 0.05),
     at(0.43, web, 0.07, 0.09, 0), at(0.385, web, 0.36, 0.085, 0), at(0.39, web, 0.78, 0.08, 0), at(0.5, web, 1.0, 0.07, 0),
   ];
   return {
-    from: [{ ...tip, r: 0.085, z: tip.z }, { x: tip.x - 0.10 * W, y: ai.y + ai.h * 0.34, r: 0.13, z: 0 }, ...rest],
-    to: [{ x: 0.250 * W, y: ai.y + ai.h * 0.30, r: 0.204, z: 0 }, { x: 0.262 * W, y: ai.y + ai.h * 0.66, r: 0.18, z: 0 }, ...rest],
+    from: [{ ...tip, r: 0.085, z: tip.z }, { x: tip.x - 0.015 * W, y: ai.y + ai.h * 0.22, r: 0.12, z: tip.z - 0.2 }, ...rest],
+    to: [{ x: 0.250 * W, y: ai.y + ai.h * 0.30, r: 0.204, z: 0 }, { x: 0.262 * W, y: ai.y + ai.h * 0.66, r: 0.18, z: -0.42 }, ...rest],
   };
 }
 
@@ -80,13 +80,14 @@ export function diveAt(scroll, heroHeight) {
 
 /**
  * The artwork is the subject in the hero; after it, the page's own content is. So it goes softly out
- * of focus and dims: a little as the AI section arrives, a little more from the branding section on.
- * blur: radius in page pixels; light: brightness.
+ * of focus and dims: as the AI section arrives, and further from the branding section on.
+ * blur: radius in page pixels; light: brightness; hush: how far the running signals are held down,
+ * since a bright light moving behind text is what pulls the eye off it.
  */
 export function focusAt(scroll, heroHeight, aiHeight) {
   const ramp = (a, b) => { const t = Math.min(1, Math.max(0, (scroll - a) / Math.max(1, b - a))); return t * t * (3 - 2 * t); };
   const first = ramp(heroHeight * 0.42, heroHeight * 0.95), second = ramp(heroHeight + aiHeight * 0.25, heroHeight + aiHeight * 0.95);
-  return { blur: 3.2 * first + 1.8 * second, light: 1 - 0.40 * first - 0.17 * second };
+  return { blur: 6.5 * first + 3.5 * second, light: 1 - 0.42 * first - 0.20 * second, hush: 0.75 * first + 0.25 * second };
 }
 
 /** How much of a wire is drawn: it starts as its title comes into view and is whole a third of a screen later. */

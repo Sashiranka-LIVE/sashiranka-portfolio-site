@@ -54,7 +54,7 @@ export function lowerRings(count) {
   for (let i = 0; i < stem; i++) {
     const v = i / (stem - 1);
     const r = 0.145 - 0.06 * v + 0.035 * Math.exp(-(((v - 0.28) / 0.16) ** 2)); // the bulge is the pons
-    out.push({ y: -0.40 - 0.66 * v, z: -0.17 - 0.20 * v * v, w: r, d: r * 0.92, tilt: 0.3 * v, part: 1, u: v });
+    out.push({ y: -0.40 - 0.66 * v, z: -0.17 - 0.20 * v * v, w: r, d: r * (0.92 + 0.08 * v), tilt: -Math.atan((0.40 * v) / 0.66), /* square to the way it runs */ part: 1, u: v });
   }
   return out;
 }

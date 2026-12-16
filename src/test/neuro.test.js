@@ -101,10 +101,11 @@ describe('the cord and its wires', () => {
     expect([drawAt(2000, 0, 800), drawAt(2000, 1900, 800)]).toEqual([0, 1]);
   });
   test('the hero is sharp and bright; after it the artwork steps back for the content, by degrees', () => {
-    expect(focusAt(0, 800, 800)).toEqual({ blur: 0, light: 1 });
+    expect(focusAt(0, 800, 800)).toEqual({ blur: 0, light: 1, hush: 0 });
     const ai = focusAt(800, 800, 800), next = focusAt(1600, 800, 800);
     expect(ai.blur).toBeGreaterThan(0); expect(next.blur).toBeGreaterThan(ai.blur);
     expect(ai.light).toBeLessThan(1); expect(next.light).toBeLessThan(ai.light); expect(next.light).toBeGreaterThan(0.3);
+    expect(next.hush).toBeCloseTo(1); expect(ai.hush).toBeLessThan(next.hush);
   });
   test('no section carries a number label', () => {
     loadPage();
