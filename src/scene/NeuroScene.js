@@ -554,7 +554,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   if (clip) opening = false;
   let t0 = performance.now(), time = still ? 20 : opening ? 0 : LENGTH, clock = time, ready = false, woken = !opening;
   // with a film: waiting for it, then following it; fall: how far the cord has run down the page (0→1); near: the dive, eased in
-  let waiting = clip, follow = null, spark = false, drift = 0, haze = clip ? -0.8 : 0, fall = scrollY > innerHeight * 0.5 ? 1 : 0, near = fall;
+  let told = false, waiting = clip, follow = null, spark = false, drift = 0, haze = clip ? -0.8 : 0, fall = scrollY > innerHeight * 0.5 ? 1 : 0, near = fall;
   if (still) { for (let i = 0; i < 90; i++) cortex.advance(1 / 30); }
   const turnBack = new Matrix4();
   const frame = (now) => {
@@ -637,7 +637,9 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
       if (soften.enabled) { renderer.setRenderTarget(wiring); renderer.clear(); renderer.render(sharp, camera); renderer.setRenderTarget(null); }
       composer.render(dt);
     } else renderer.render(scene, camera);
-    if (!ready) { ready = true; onReady?.(renderer.domElement); }
+    // with a film the first frame held the whole brain (see above): only a frame without it may be shown
+    if (ready || !clip) { if (!told) { told = true; onReady?.(renderer.domElement); } }
+    ready = true;
   };
 
   // render only while the artwork is on screen and the tab is visible
