@@ -45,9 +45,8 @@ svg{display:inline-block;width:1em;height:1em;flex:none;vertical-align:middle}
 .top nav a{position:relative;padding-block:.65em}
 .top nav a::before{content:"";position:absolute;top:50%;left:-1.05em;width:.56em;height:.56em;border-radius:50%;background:var(--red);transform:translateY(-50%) scale(0);transition:transform .18s}
 .top nav a[aria-current]::before,.top nav a:hover::before{transform:translateY(-50%) scale(1)}
-.talk,.line-link,.cta{display:flex;align-items:center;gap:.36em;white-space:nowrap;width:fit-content}
-.talk{font-size:1.09em;border-bottom:1.5px solid currentColor;padding-bottom:.1em}
-.talk:hover,.line-link:hover{border-color:var(--red)}
+.line-link,.cta{display:flex;align-items:center;gap:.36em;white-space:nowrap;width:fit-content}
+.line-link:hover{border-color:var(--red)}
 .toggle{display:none}
 
 /* =================== TYPE BITS =================== */
@@ -57,8 +56,8 @@ svg{display:inline-block;width:1em;height:1em;flex:none;vertical-align:middle}
 .tag::before{content:"";width:.78em;height:.78em;background:var(--red);flex:none}
 .cta{font-size:clamp(13px,.92vw,19px);line-height:1.12;font-weight:690;letter-spacing:-.018em;color:#fff;background:var(--red);padding:.71em 1.06em;transition:background .2s,color .2s}
 .cta:hover{background:var(--paper);color:var(--ink)}
-.cta svg,.talk svg,.line-link svg,h3 svg{transition:translate .22s}
-:is(.cta,.talk,.line-link,.case):hover svg:not(.down){translate:.08em -.08em}
+.cta svg,.line-link svg,h3 svg{transition:translate .22s}
+:is(.cta,.line-link,.case):hover svg:not(.down){translate:.08em -.08em}
 .line-link{border-bottom:1.5px solid currentColor;padding-bottom:.17em;font-size:clamp(13px,.92vw,19px);line-height:1.22}
 .line-link:hover .down{translate:0 .13em}
 
@@ -91,7 +90,6 @@ dialog [role=status]{font-size:14px}
   :root{--nav:68px;--g:5.5vw;--eyebrow:clamp(11px,2.8vw,15px)}
   .navrow{font-size:15px}
   .sign{width:74px}
-  .talk{margin-left:auto;margin-right:20px}
   .toggle{width:42px;height:44px;display:grid;gap:6px;align-content:center;justify-items:center;margin-right:-8px}
   .toggle span{width:25px;height:2px;background:currentColor;transition:transform .25s}
   .open .toggle span:first-child{transform:translateY(4px) rotate(45deg)}
