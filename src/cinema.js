@@ -39,7 +39,7 @@ export function initRecede(doc = document, { motion = motionOK() } = {}) {
   paint();
 }
 
-const PIECES = ':is(.tag, h2, .description, .services > li, .links, .apps, .gallery, .case, .accordion, .tools, .actions, .showcase, .line-link)';
+const PIECES = ':is(.tag, h2, .lead, .description, .services > li, .links, .apps, .gallery, .case, .accordion, .tools, .actions, .showcase, .line-link)';
 
 export function initReveal(doc = document, { motion = motionOK(), pieces = PIECES } = {}) {
   if (!motion) return;

@@ -271,6 +271,22 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   .crystal i{filter:blur(48px)}
 }
 
+/* Head of Brand Identity: the portrait rises out of the name plate, whose ink matches his jacket.
+   The plate runs the full width of the glass card; --pad is the card's side padding. */
+.lead{--pad:2vw;position:relative;display:flex;align-items:center;gap:.2em .7em;margin:0 calc(var(--pad) * -1) 1.5vw;padding:.95vw var(--pad);
+  background:linear-gradient(90deg,#101b26,#141620 60%,#1c1219);color:#fff;font-size:max(12px,.86vw);line-height:1.25}
+.lead img{position:absolute;right:0;bottom:100%;width:13.9vw;height:auto;pointer-events:none}
+.lead__name{font-weight:650}
+.lead__role{margin-left:auto;color:#d9d3d6}
+.lead svg{flex:none;font-size:.85em;transition:transform .3s}
+.lead:hover svg{transform:translate(2px,-2px)}
+.lead:focus-visible{outline-offset:-4px;outline-color:#fff}
+@media(min-width:901px){.glass .brandtext h2{font-size:2.62vw}} /* leaves room for the portrait */
+@media(max-width:900px){
+  .lead{--pad:18px;margin-bottom:20px;padding-block:14px;font-size:clamp(13px,3.5vw,16px)}
+  .lead img{width:min(48vw,230px)}
+}
+
 /* ===== Section 05: dark, like the AI section ===== */
 #web{background:#090909}
 .fx #web{--fx-bg:#090909}

@@ -28,6 +28,13 @@ describe('section looks', () => {
     expect(s.classList.contains('paper')).toBe(true);
     expect(s.querySelector('.crystal[aria-hidden="true"]')).not.toBeNull();
   });
+  test('Section 03 names the head of brand identity, with a portrait and portfolio link', () => {
+    loadPage();
+    const lead = document.querySelector('#branding .lead');
+    expect(lead.textContent.replace(/\s+/g, ' ').trim()).toBe('Tineesha Logeeth Head of Brand Identity');
+    expect(lead.getAttribute('href')).toBe('https://vzip-web.github.io/Tineesha-portfolio/');
+    expect(lead.querySelector('img').getAttribute('alt')).toBe('Portrait of Tineesha Logeeth');
+  });
   test('Section 05 is dark like the AI section', () => {
     loadPage();
     expect(document.getElementById('web').classList.contains('paper')).toBe(false);
