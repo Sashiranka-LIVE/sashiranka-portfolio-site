@@ -10,7 +10,16 @@
 .links{gap:2.2vw;flex-wrap:wrap}
 
 #about{background:#080305;display:grid;grid-template-rows:1fr auto;padding:var(--nav) var(--g) 0;min-height:max(55vw,100svh)}
-.portrait{position:absolute;inset:0;height:100%;object-fit:cover;object-position:62% 6%;z-index:-1}
+/* the hero artwork: a still brain, or the live scene (scene/NeuroScene.js) filling the whole hero.
+   .neuro__art is the box the brain is composed in, for both. */
+.neuro{position:absolute;inset:0;z-index:-1;background:radial-gradient(42vw 34vw at 71% 50%,rgba(150,14,6,.42),rgba(90,6,8,.16) 55%,transparent 78%)}
+.neuro__art{position:absolute;right:-.6vw;top:calc(var(--nav) + .6vw);bottom:5.4vw;width:58vw}
+.neuro__art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;transition:opacity .4s}
+.neuro__canvas{position:absolute;inset:0;opacity:0;transition:opacity 1.4s ease}
+.neuro__canvas canvas{display:block;width:100%!important;height:100%!important}
+.neuro--live{background:none}
+.neuro--live img{opacity:0}
+.neuro--3d .neuro__canvas{opacity:1}
 .about__intro{align-self:center;padding:3.5vw 0 2.5vw}
 #about h1{font-size:4.7vw;line-height:.98;letter-spacing:-.05em;margin-block:2.6vw 2vw}
 .summary{font-size:1.2vw;line-height:1.17;letter-spacing:-.012em;font-weight:440;font-stretch:106%}
@@ -99,7 +108,6 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
 @media(max-aspect-ratio:6/5) and (min-width:901px){
   .home section{min-height:auto}
   #about{min-height:79vw}
-  .portrait{object-position:53% 0}
   #branding,#web,#work,#ai{padding-top:calc(var(--nav) + 5vw)}
   #work,#branding,#ai,#web{padding-bottom:5vw}
 }
@@ -107,7 +115,8 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
 @media(max-width:900px){
   .home section{min-height:0}
   #about{padding:var(--nav) var(--g) 0;min-height:100svh;background:#090607}
-  .portrait{height:clamp(365px,111vw,62svh);object-position:91% 0;mask-image:linear-gradient(#000 54%,transparent 98%)}
+  .neuro{background:radial-gradient(86vw 74vw at 52% calc(var(--nav) + 40vw),rgba(150,14,6,.4),rgba(90,6,8,.14) 55%,transparent 80%)}
+  .neuro__art{inset:calc(var(--nav) - 6px) -12vw auto;width:auto;height:clamp(250px,94vw,48svh)}
   .about__intro{align-self:end;padding:clamp(238px,73vw,43svh) 0 35px}
   #about h1{font-size:9vw;margin:16px 0}
   .summary{font-stretch:100%;font-size:clamp(15px,3.8vw,19px);line-height:1.25;max-width:27em}
@@ -152,7 +161,6 @@ details p{font-size:max(13px,.85vw);line-height:1.34;padding:.1vw 1.4vw 2.1vw 5v
   .showcase figcaption{font-size:clamp(13px,3.4vw,17px);padding-top:14px}
 }
 @media(min-width:600px) and (max-width:900px){
-  .portrait{height:100%;object-position:63% top;mask-image:linear-gradient(150deg,#000 23%,#0006 58%,transparent 92%)}
   .about__intro{padding:30vw 0 8vw}
   #about h1{font-size:6.8vw}
   .summary{max-width:67%;font-size:2.1vw}

@@ -20,7 +20,7 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://sashiranka.me/og.png" />
-  <link rel="preload" as="image" href="/home/portrait.webp" imagesrcset="/home/portrait-800.webp 800w, /home/portrait.webp 1586w" imagesizes="100vw" fetchpriority="high" />
+  <link rel="preload" as="image" href="/home/neuro.webp" imagesrcset="/home/neuro-800.webp 800w, /home/neuro.webp 1210w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
   <link rel="stylesheet" href="/src/base.css" />
   <link rel="stylesheet" href="/src/home.css" />
   <script>document.documentElement.classList.add('js');</script>
@@ -31,7 +31,10 @@
 
   <main id="main">
     <section id="about" aria-labelledby="name">
-      <img class="portrait" data-hero-bg src="/home/portrait.webp" srcset="/home/portrait-800.webp 800w, /home/portrait.webp 1586w" sizes="100vw" width="1586" height="992" fetchpriority="high" alt="" />
+      <div class="neuro" data-hero-bg>
+        <div class="neuro__canvas" data-neuro-canvas aria-hidden="true"></div>
+        <div class="neuro__art"><img src="/home/neuro.webp" srcset="/home/neuro-800.webp 800w, /home/neuro.webp 1210w" sizes="(max-width: 900px) 100vw, 58vw" width="1210" height="1080" fetchpriority="high" alt="" /></div>
+      </div>
       <div class="about__intro" data-hero-copy>
         <p class="tag">Founder, %BRAND.company% <span>/</span> Colombo, LK</p>
         <h1 id="name">Sashiranka<br />D. Fernando<span class="end">.</span></h1>

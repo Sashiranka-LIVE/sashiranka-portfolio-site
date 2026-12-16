@@ -1,0 +1,9 @@
+<!doctype html>
+<!-- The hero's brain on its own, for the still image (public/home/neuro.webp).
+     Run `npm run dev`, open this page, and window.__still holds the picture as a PNG data URL. -->
+<html><head><meta charset="utf-8" /><style>html,body{margin:0;background:#080305}#art{position:relative;width:1210px;height:1080px}canvas{display:block;width:100%;height:100%}</style></head>
+<body><div id="art"></div>
+<script type="module">
+  import { mountNeuro } from '/src/scene/NeuroScene.js';
+  mountNeuro(document.getElementById('art'), { still: true, onReady: (c) => { window.__still = c.toDataURL('image/png'); } });
+</script></body></html>

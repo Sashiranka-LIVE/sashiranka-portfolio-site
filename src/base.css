@@ -124,7 +124,7 @@ dialog [role=status]{font-size:14px}
 .fx main>section{--fx-bg:var(--ink);position:relative;isolation:isolate;overflow:clip;background:transparent!important}
 .fx main>section::before{content:"";position:absolute;inset:0;z-index:-3;background:var(--fx-bg);
   transform:scale(var(--s,1));opacity:var(--o,1);will-change:transform,opacity}
-.fx main>section :is(.portrait,.sculpture){transform:scale(var(--s,1));opacity:var(--o,1);will-change:transform,opacity}
+.fx main>section .sculpture{transform:scale(var(--s,1));opacity:var(--o,1);will-change:transform,opacity}
 .fx main>section .cine{transform:scale(var(--s,1));filter:brightness(var(--o,1));will-change:transform,filter}
 .fx #about{--fx-bg:#080305}
 .fx #ai{--fx-bg:#090909}

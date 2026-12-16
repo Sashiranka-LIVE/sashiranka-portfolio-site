@@ -29,7 +29,7 @@ Name, company, email, socials and the logo live in `src/config.js` (`BRAND`). `i
 - **Pages:** `index.html` (home: About, Branding, Work, AI, Web; the design from `Sashiranka-Portfolio.html`) plus `services/{branding,form-to-print,apps,websites,ai}/index.html` (footage heroes, 3D kit, UI mockups). Shared markup lives in `partials/` (`<!-- include:header -->`, `<!-- include:contact -->`: header, red contact band, contact dialog).
 - **Styles:** `src/base.css` (design system: Archivo + JetBrains Mono, ink/paper/red, header, buttons, footer, dialog) on every page; `src/home.css` for the home sections; `src/style.css` for the service pages.
 - **Scripts:** `src/site.js` (header scroll-spy and menu, Cove gallery, contact dialog that writes an email draft) on every page; `src/home.js` is the home entry, `src/main.js` the service-page entry.
-- **Home images:** `public/home/` (portrait, Cove, three case images, sculpture, resort), extracted from the single-file design and saved as WebP with `-800` versions.
+- **Home images:** `public/home/` (the hero brain, Cove, three case images, sculpture, resort), extracted from the single-file design and saved as WebP with `-800` versions.
 
 ## Footage
 
