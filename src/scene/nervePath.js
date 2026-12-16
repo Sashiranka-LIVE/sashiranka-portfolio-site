@@ -34,7 +34,7 @@ export function cordPlan(L, tip, { mobile = false } = {}) {
       at(0.90, w, 0.03, 0.075), at(0.985, w, 0.4, 0.07, -0.1), at(0.95, w, 0.97, 0.07), at(0.97, web, 0.2, 0.07), at(0.95, web, 0.6, 0.07), at(0.6, web, 1, 0.07),
     ];
     return {
-      from: [{ ...tip, r: 0.085, z: tip.z }, { x: 0.985 * W, y: L.hero.y + L.hero.h * 0.80, r: 0.085, z: -0.1 }, ...rest],
+      from: [{ ...tip, r: 0.085, z: tip.z }, { x: 0.99 * W, y: tip.y + 0.19 * W, r: 0.08, z: -0.1 }, ...rest], // out to the edge at once, clear of the name
       to: [{ x: 0.46 * W, y: ai.y + 120 + art * 0.36, r: 0.204, z: 0 }, { x: 0.53 * W, y: ai.y + 120 + art * 0.70, r: 0.15, z: -0.3 }, ...rest],
     };
   }

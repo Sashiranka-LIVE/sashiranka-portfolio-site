@@ -25,9 +25,13 @@ import { ARTWORK, hemisphere, lowerRings, outward } from './neuroMath.js';
 import { makeNerve, SIGNAL_GLSL } from './nerve.js';
 import { diveAt, focusAt, pageBox, readLayout } from './nervePath.js';
 import PATH from './neuroPath.js';
-import { growthTable, LENGTH, SHOT, shotAt } from './opening.js';
+import { cordAt, growthTable, LENGTH, SHOT, shotAt } from './opening.js';
 import SIGN from './signPath.js';
 
+// The film's brain is this one, recorded: at media time m it stands as ours does at clock m + clock, time m + time.
+// Its signals run in the same beat too, and spark is the last spot to glow in the film (from media time at).
+// fall: seconds the cord takes to run down from the stem.
+const CLIP = { clock: 2.087, time: 22.707, fall: 1, spark: { at: 4.513, spot: [0.63, 0.41, 0.38] } };
 const POSE = { x: 0.14, y: -1.02, z: 0.02 }; // the brain faces the headline, turned a little to the viewer
 const ZOOM = 2.4; // how much the brain grows while diving to its stem
 const STEM = new Vector3(0, -1.06, -0.37); // where the brain stem ends
@@ -226,9 +230,11 @@ const GRADE = {
  * root: the layer behind the page that the canvas travels in; frame: the box in the hero that the
  * brain is composed in; hero: the first section.
  * opening: false starts with the brain already folded.
+ * clip: a film (../hero-film.js) opens the hero instead. The brain stays out of sight until enter(mediaTime) and then
+ * runs in step with the film, in the same pose, for as long as mediaTime() gives a number.
  * still: draw the finished brain once on a clear ground (for the fallback picture).
  */
-export function mountNeuro(root, { frame: box = root, hero = root, mobile = false, still = false, opening = true, onReady } = {}) {
+export function mountNeuro(root, { frame: box = root, hero = root, mobile = false, still = false, opening = true, clip = false, onReady } = {}) {
   const size = mobile ? ARTWORK.mobile : ARTWORK.desktop;
   const renderer = new WebGLRenderer({ antialias: still, alpha: true, powerPreference: 'high-performance' });
   let ratio = Math.min(devicePixelRatio, mobile ? 1.5 : 1.6);
@@ -422,7 +428,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   for (let i = 0; i < seeds.length; i++) seeds[i] = random();
   const dust = new BufferGeometry(); dust.setAttribute('position', new BufferAttribute(seeds, 3));
   const dustMat = new ShaderMaterial({
-    transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true, uniforms: { uTime: uniforms.uTime, uPx: { value: 1 }, uOn: { value: 0 }, uEye: { value: new Vector3(0, 0, 9) } },
+    transparent: true, depthWrite: false, blending: AdditiveBlending, premultipliedAlpha: true, uniforms: { uTime: { value: 0 }, uPx: { value: 1 }, uOn: { value: 0 }, uEye: { value: new Vector3(0, 0, 9) } },
     vertexShader: `uniform float uTime, uPx; uniform vec3 uEye; varying float vA; // uEye: middle of the view, width of the field
       varying vec3 vC;
       void main(){
@@ -545,22 +551,42 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   };
 
   // the opening shot runs on its own clock (opening.js); skipped, everything is simply in place
+  if (clip) opening = false;
   let t0 = performance.now(), time = still ? 20 : opening ? 0 : LENGTH, clock = time, ready = false, woken = !opening;
+  // with a film: waiting for it, then following it; fall: how far the cord has run down the page (0→1); near: the dive, eased in
+  let waiting = clip, follow = null, spark = false, drift = 0, haze = clip ? -0.8 : 0, fall = scrollY > innerHeight * 0.5 ? 1 : 0, near = fall;
   if (still) { for (let i = 0; i < 90; i++) cortex.advance(1 / 30); }
   const turnBack = new Matrix4();
   const frame = (now) => {
-    if (ready && !still) watch(now - t0);
-    const dt = Math.min(0.05, Math.max(0, (now - t0) / 1000)); t0 = now; if (ready) time += dt;
+    if (ready && !still && !waiting) watch(now - t0);
+    const dt = Math.min(0.05, Math.max(0, (now - t0) / 1000)); t0 = now; if (ready) time += dt; drift += dt;
     if (stale) layout();
-    const S = still ? 0 : Math.max(0, scrollY), dive = still ? 0 : diveAt(S, heroH);
+    const S = still ? 0 : Math.max(0, scrollY), deep = still ? 0 : diveAt(S, heroH);
+    let dive = deep;
+    if (clip) { // the film does not dive, so neither does the brain until it has taken over
+      near = MathUtils.damp(near, waiting && S < heroH * 0.6 ? 0 : follow ? Math.min(near, deep) : 1, 5, dt);
+      dive = deep * MathUtils.smoothstep(near, 0, 0.97);
+    }
     renderer.domElement.style.transform = still ? '' : `translate3d(0,${S - OVER}px,0)`;
     camera.position.set(0, -S * unit, distance);
 
-    if (ready) clock += dt * (1 + 1.6 * Math.min(1, dive * 3)); // someone already scrolling should not have to wait for the cord
+    if (ready && !waiting) clock += dt * (1 + 1.6 * Math.min(1, dive * 3)); // someone already scrolling should not have to wait for the cord
     const shot = shotAt(still ? 1e3 : clock);
+    if (clip) {
+      if (follow) { // keep step with the film without copying its 30 frames a second
+        const m = follow();
+        if (m === null) follow = null; else { const gap = m + CLIP.clock - clock; clock += gap * (Math.abs(gap) > 0.2 ? 1 : 0.12); time = clock + CLIP.time - CLIP.clock; }
+        if (!spark && m > CLIP.spark.at) { spark = true; cortex.spark(...CLIP.spark.spot); }
+      }
+      // until the brain is there the cord only comes out for someone already reading on
+      const to = !waiting ? 1 : MathUtils.smoothstep(S / heroH, 0.1, 0.5), pace = (dt / CLIP.fall) * (1 + 1.6 * Math.min(1, deep * 3));
+      fall += MathUtils.clamp(to - fall, -pace * 2, pace);
+      shot.cord = ready ? cordAt(fall) : 1e4;
+    }
     const opened = ease((clock - SHOT.lift[0]) / (SHOT.grow[1] - SHOT.lift[0]));
     fold = shot.grow;
     const awake = MathUtils.smoothstep(clock, SHOT.grow[1] - 0.15, SHOT.grow[1] + 0.9);
+    if (waiting || follow) { target.x = 0; target.y = 0; }
     cur.x = MathUtils.damp(cur.x, target.x, 2.6, dt); cur.y = MathUtils.damp(cur.y, target.y, 2.6, dt);
     const calm = Math.max(0, clock - SHOT.grow[1] + 0.3), easy = 1 - 0.75 * dive;
     group.rotation.set(
@@ -570,7 +596,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     );
     // in the hero the brain floats round its middle; diving, it hangs from the end of its stem, which
     // moves to the top of the cord while everything grows
-    const bob = REST_Y + Math.sin(time * 0.7) * 0.02 * easy, scale = 1 + (ZOOM - 1) * dive;
+    const bob = REST_Y + Math.sin(time * 0.7) * 0.02 * easy, scale = (1 + (ZOOM - 1) * dive) * (waiting && ready ? Math.max(1e-3, MathUtils.smoothstep(near, 0.25, 0.95)) : 1); // (reading on before the film is over: it swells out of the cord's top)
     stem.copy(STEM).applyEuler(group.rotation);
     tip.copy(stem); tip.y += bob; tip.lerp(tip1, dive);
     group.scale.setScalar(scale);
@@ -583,7 +609,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
       [...nerve.objects, ...nerve.wires].forEach((o) => { o.visible = uniforms.uFront.value > 0; });
     }
     const seen3D = tip.y > camera.position.y - (view - cy + 60) * unit && -(tip.y / unit) + cy > S - OVER - 40; // is any of the brain on screen?
-    group.visible = still || seen3D;
+    group.visible = (still || seen3D) && !(waiting && ready && near < 0.25); // (the first frame draws everything once, unseen, so that nothing has to compile later)
 
     const body = MathUtils.smoothstep(fold, 0.74, 0.97);
     bodies.forEach((b) => { b.visible = body > 0.01; b.scale.setScalar(0.5 + 0.5 * body); });
@@ -598,7 +624,7 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
     }
     fibreMat.uniforms.uOn.value = awake * (1 - 0.7 * dive); threads.visible = awake > 0.01;
     nerve?.update(time, S, view, dive, onHit);
-    dustMat.uniforms.uOn.value = MathUtils.smoothstep(time, 0, 1.6);
+    dustMat.uniforms.uTime.value = drift; dustMat.uniforms.uOn.value = MathUtils.smoothstep(drift, 0, 1.6);
     dustMat.uniforms.uEye.value.x = (W / 2 - cx) * unit; dustMat.uniforms.uEye.value.y = camera.position.y;
     if (composer) {
       const { blur, light, hush } = focusAt(S, heroH, aiH);
@@ -606,7 +632,8 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
       soften.uniforms.uStep.value.set(blur / W, blur / H); soften.uniforms.uLight.value = light; soften.uniforms.uHush.value = hush; uniforms.uHush.value = nerve.uniforms.uHush.value = hush;
       const mid = S + view * 0.5, gx = cx + (nerve.xAt(mid) - cx) * dive, gy = cy + (view * 0.5 - cy) * dive;
       grade.uniforms.uFocus.value.set(gx / W, 1 - (gy + OVER) / H);
-      grade.uniforms.uTime.value = time; grade.uniforms.uGlow.value = 0.25 * Math.sin(time * 0.8) + 2.4 * opened * (1 - opened) + 1.1 * shot.lift * (1 - shot.grow);
+      haze = MathUtils.damp(haze, waiting || follow ? -0.8 : 0, 1.6, dt); // the film has its own light: no haze round its edges
+      grade.uniforms.uTime.value = time; grade.uniforms.uGlow.value = haze + 0.25 * Math.sin(drift * 0.8) + 2.4 * opened * (1 - opened) + 1.1 * shot.lift * (1 - shot.grow);
       if (soften.enabled) { renderer.setRenderTarget(wiring); renderer.clear(); renderer.render(sharp, camera); renderer.setRenderTarget(null); }
       composer.render(dt);
     } else renderer.render(scene, camera);
@@ -621,6 +648,11 @@ export function mountNeuro(root, { frame: box = root, hero = root, mobile = fals
   sync();
 
   return {
+    /** The film has reached the brain: show ours where the film's is. */
+    enter(mediaTime) {
+      if (!waiting) return;
+      waiting = false; follow = mediaTime; clock = (mediaTime() ?? 0) + CLIP.clock; time = clock + CLIP.time - CLIP.clock;
+    },
     destroy() {
       renderer.setAnimationLoop(null); io.disconnect(); ro.disconnect();
       document.removeEventListener('visibilitychange', sync); document.removeEventListener('toggle', relay, true);

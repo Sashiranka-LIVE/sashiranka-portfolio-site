@@ -123,11 +123,18 @@ describe('the cord and its wires', () => {
 });
 
 describe('hero artwork', () => {
-  test('a still image with a slot for the live version; the photo is gone', () => {
+  test('the portrait is there from the first paint, with a still for reduced motion and a slot for the live version', () => {
     loadPage();
-    expect(document.querySelector('#about .neuro__art img').getAttribute('src')).toBe('/home/neuro.webp');
+    expect(document.querySelector('#about .opening img').getAttribute('src')).toBe('/home/hero-film/poster.webp');
+    const still = document.querySelector('#about .opening source');
+    expect([still.getAttribute('media'), still.getAttribute('srcset')]).toEqual(['(prefers-reduced-motion: reduce)', '/home/hero-film/reduced-motion.webp']);
+    expect(document.querySelector('#about [data-hero-bg]').getAttribute('aria-hidden')).toBe('true');
     expect(document.querySelector('[data-neuro-canvas]').getAttribute('aria-hidden')).toBe('true');
-    expect(document.querySelector('#about [data-hero-bg]')).not.toBeNull();
-    expect(document.documentElement.innerHTML).not.toMatch(/portrait(-800)?\.webp/);
+    expect(document.querySelector('#about .opening .neuro__art')).not.toBeNull();
+    expect(document.documentElement.innerHTML).not.toMatch(/portrait(-800)?\.webp|neuro(-800)?\.webp/);
+  });
+  test('the film is not in the page itself, so without scripts or with reduced motion it is never downloaded', () => {
+    loadPage();
+    expect(document.querySelector('#about').innerHTML + document.head.innerHTML).not.toMatch(/\.mp4|<video/);
   });
 });

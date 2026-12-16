@@ -20,7 +20,8 @@
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://sashiranka.me/og.png" />
-  <link rel="preload" as="image" href="/home/neuro.webp" imagesrcset="/home/neuro-800.webp 800w, /home/neuro.webp 1210w" imagesizes="(max-width: 900px) 100vw, 58vw" fetchpriority="high" />
+  <link rel="preload" as="image" href="/home/hero-film/poster.webp" media="(prefers-reduced-motion: no-preference)" fetchpriority="high" />
+  <link rel="preload" as="image" href="/home/hero-film/reduced-motion.webp" media="(prefers-reduced-motion: reduce)" fetchpriority="high" />
   <link rel="stylesheet" href="/src/base.css" />
   <link rel="stylesheet" href="/src/home.css" />
   <script>document.documentElement.classList.add('js');</script>
@@ -32,8 +33,16 @@
   <main id="main">
     <div class="backdrop" data-neuro-canvas aria-hidden="true"></div>
     <section id="about" aria-labelledby="name">
-      <div class="neuro" data-hero-bg>
-        <div class="neuro__art"><img src="/home/neuro.webp" srcset="/home/neuro-800.webp 800w, /home/neuro.webp 1210w" sizes="(max-width: 900px) 100vw, 58vw" width="1210" height="1080" fetchpriority="high" alt="" /></div>
+      <div class="neuro" data-hero-bg aria-hidden="true">
+        <div class="opening" data-opening>
+          <div class="neuro__art"></div>
+          <div class="opening__film">
+            <picture>
+              <source media="(prefers-reduced-motion: reduce)" srcset="/home/hero-film/reduced-motion.webp" />
+              <img src="/home/hero-film/poster.webp" width="1080" height="1080" fetchpriority="high" alt="" />
+            </picture>
+          </div>
+        </div>
       </div>
       <div class="about__intro" data-hero-copy>
         <p class="tag">Founder, %BRAND.company% <span>/</span> Colombo, LK</p>

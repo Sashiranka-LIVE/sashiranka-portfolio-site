@@ -12,9 +12,12 @@ const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const span = (t, [a, b]) => clamp01((t - a) / (b - a));
 const smooth = (t) => clamp01(t * t * t * (t * (t * 6 - 15) + 10));
 
-/** Every part's progress, 0→1, at a moment. `cord` is a distance from the stem: it gathers speed as it falls. */
+/** How far from the stem the cord has come, 0→1 of its fall: it gathers speed. */
+export const cordAt = (c) => (c >= 1 ? 1e4 : c <= 0 ? 0 : 0.55 * (Math.exp(c * 4.6) - 1));
+
+/** Every part's progress, 0→1, at a moment. `cord` is a distance from the stem. */
 export function shotAt(time) {
-  const g = span(time, SHOT.grow), c = span(time, SHOT.cord);
+  const g = span(time, SHOT.grow);
   return {
     write: span(time, SHOT.write),
     lift: span(time, SHOT.lift),
@@ -22,7 +25,7 @@ export function shotAt(time) {
     part: smooth(span(time, SHOT.part)),
     grow: g * g * (3 - 2 * g) * 0.75 + g * 0.25,
     stem: smooth(span(time, SHOT.stem)),
-    cord: c >= 1 ? 1e4 : c <= 0 ? 0 : 0.55 * (Math.exp(c * 4.6) - 1),
+    cord: cordAt(span(time, SHOT.cord)),
   };
 }
 

@@ -36,6 +36,15 @@ export function makeCortex(points, fibres = [], { reach = 0.2, spread = 1.6, see
       if ((p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2 < r * r && w[i] < 0.6) v[i] = Math.max(v[i], 0.9);
     }
   };
+  /** One thought that stays where it is and dies down: everything round it has just fired and is tired. */
+  const spark = (x, y, z, r = 0.15) => {
+    poke(x, y, z, r);
+    for (let i = 0; i < n; i++) {
+      const p = points[i], d = Math.sqrt((p[0] - x) ** 2 + (p[1] - y) ** 2 + (p[2] - z) ** 2);
+      if (d < 0.7) w[i] = Math.max(w[i], d < r ? 0.35 : 1.6);
+    }
+    next = Math.max(next, 0.9);
+  };
   const step = (dt) => {
     for (let i = 0; i < n; i++) {
       let s = 0; const vi = v[i];
@@ -49,7 +58,7 @@ export function makeCortex(points, fibres = [], { reach = 0.2, spread = 1.6, see
     }
   };
   return {
-    v, w, age, poke,
+    v, w, age, poke, spark,
     /** Move on by `seconds`; `rate` = model time per second. */
     advance(seconds, rate = 11) {
       let left = seconds * rate;
