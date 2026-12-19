@@ -95,7 +95,7 @@ describe('home page (your design)', () => {
     expect($('footer#contact')).not.toBeNull();
   });
   test('heading, summary and main call to action', () => {
-    expect($('h1').innerHTML.replace(/<br[^>]*>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).toBe('Sashiranka D. Fernando.');
+    expect($('h1').innerHTML.replace(/<br[^>]*>/g, ' ').replace(/<[^>]+>/g, '').replace(/\s+/g, ' ').trim()).toBe('Sashiranka D. Fernando');
     expect($('.summary').textContent.replace(/\s+/g, ' ').trim())
       .toBe('I build brand identities, websites and apps that help businesses run better.');
     const cta = $('#about .cta');
@@ -103,7 +103,7 @@ describe('home page (your design)', () => {
     expect(cta.getAttribute('href')).toBe(`mailto:${BRAND.email}?subject=Free%20consultation`);
   });
   test('the company line names the company, not a TODO', () => {
-    expect($('#about .tag').textContent).toContain('Founder, DEVELOGENZ');
+    expect($('#about .role').textContent).toContain('Founder, DEVELOGENZ');
     // the one allowed mention is the address of Tineesha's portfolio
     expect(document.documentElement.innerHTML.replaceAll('https://vzip-web.github.io/Tineesha-portfolio/', '')).not.toMatch(/VZiP/i);
     expect($('#about .todo')).toBeNull();

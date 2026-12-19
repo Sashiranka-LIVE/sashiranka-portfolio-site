@@ -23,9 +23,8 @@ describe('cineFx: a section recedes as it leaves the top of the screen', () => {
 describe('section looks', () => {
   test('one background runs behind every home section: none paints its own', () => {
     loadPage();
-    expect(document.querySelector('main > .backdrop[data-neuro-canvas]').getAttribute('aria-hidden')).toBe('true');
+    expect(document.querySelector('main > .backdrop[data-cords]').getAttribute('aria-hidden')).toBe('true');
     expect(document.querySelector('main > section.paper, .crystal')).toBeNull();
-    expect(document.getElementById('branding').classList.contains('glass')).toBe(true);
   });
   test('Section 03 names the head of brand identity, with a portrait and portfolio link', () => {
     loadPage();
@@ -33,10 +32,6 @@ describe('section looks', () => {
     expect(lead.textContent.replace(/\s+/g, ' ').trim()).toBe('Tineesha Logeeth Head of Brand Identity');
     expect(lead.getAttribute('href')).toBe('https://vzip-web.github.io/Tineesha-portfolio/');
     expect(lead.querySelector('img').getAttribute('alt')).toBe('Portrait of Tineesha Logeeth');
-  });
-  test('Section 05 is dark like the AI section', () => {
-    loadPage();
-    expect(document.getElementById('web').classList.contains('paper')).toBe(false);
   });
 });
 

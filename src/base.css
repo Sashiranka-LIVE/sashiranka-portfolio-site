@@ -48,6 +48,7 @@ svg{display:inline-block;width:1em;height:1em;flex:none;vertical-align:middle}
 .line-link,.cta{display:flex;align-items:center;gap:.36em;white-space:nowrap;width:fit-content}
 .line-link:hover{border-color:var(--red)}
 .toggle{display:none}
+.sign__text,.contact__marks{display:none} /* the home page's own (home.css) */
 
 /* =================== TYPE BITS =================== */
 .end{display:inline-block;width:.21em;height:.21em;margin-left:.048em;border-radius:50%;background:var(--red);overflow:hidden;vertical-align:baseline;line-height:0;text-indent:-99em}
