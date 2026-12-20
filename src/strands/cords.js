@@ -37,7 +37,7 @@ void main(){
   float v = clamp(side, -1.0, 1.0), round_ = sqrt(max(0.0, 1.0 - v * v)), turn = asin(v) / 3.14159 + 0.5;
   // threads: they lie along the cord, wander a little and now and then dive under
   float many = clamp(vBase / (1.55 * uUnit), 3.0, 12.0), s = vS / uUnit;
-  float x = turn * many + (n2(vec2(s * 0.006, vId * 7.0)) - 0.5) * 3.0 + (n2(vec2(turn * 3.0, s * 0.013 + vId)) - 0.5) * 1.8;
+  float x = turn * many + (n2(vec2(s * 0.006, vId * 7.0)) - 0.5) * 3.0 + (n2(vec2(turn * 3.0, s * 0.013 + vId)) - 0.5) * 0.7; // more than this and threads pool into dark blots
   float f = abs(fract(x) - 0.5) * 2.0, id = floor(x), w = fwidth(x) * 1.3;
   float cut = 0.90 - 0.42 * n2(vec2(id * 1.7 + vId * 3.0, s * 0.022)), groove = smoothstep(cut - w, cut + w, f) * (1.0 - smoothstep(0.55, 1.3, fwidth(x)));
   float tone = 0.80 + 0.34 * h1(id + vId * 13.0), lit = clamp(0.12 + 1.02 * round_ - 0.22 * v, 0.0, 1.0);

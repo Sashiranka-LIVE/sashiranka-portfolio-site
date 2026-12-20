@@ -17,7 +17,7 @@ void main(){
   vec2 uv = vUv + d; vec4 n = texture(uMap, uv); vec4 c = texture(uArt, uv);
   float front = uGrow * 1.5 - n.r - (n.b - 0.5) * 0.42;                       // strand by strand, the far ends last
   float on = uGrow >= 1.0 ? 1.0 : smoothstep(0.0, 0.015, front);
-  float p = fract(n.r * 0.8 - uT * 0.11 + n.b * 2.2);
+  float p = fract(n.r * 0.8 - uT * 0.11 + sin(uv.y * 9.0 + uv.x * 3.0) * 0.16); // the phase never jumps from strand to strand: a jump shows as a bright outline
   float light = smoothstep(0.80, 0.93, p) * (1.0 - smoothstep(0.93, 1.0, p)) * smoothstep(0.06, 0.2, n.r) + (uGrow < 1.0 ? exp(-front * 22.0) * 0.8 : 0.0);
   vec3 rgb = c.rgb + light * (c.rgb * 0.62 + 0.05 * c.a);
   o = vec4(min(rgb, vec3(c.a)), c.a) * on;
