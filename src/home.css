@@ -22,8 +22,11 @@ html{background:var(--paper);color:var(--ink);font-size:16px;font-weight:450}
 .home .top{color:var(--ink)}
 .home .top.solid:not(.open){background:rgba(251,244,226,.9);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
 .home .navrow{border:0;position:relative;z-index:2}
-.home .sign img{display:none}
-.home .sign__text{display:block;font-weight:600;font-size:max(19px,2.05vw);letter-spacing:-.035em}
+.home .sign{gap:.9vw}
+.home .sign img{filter:invert(1);transition:filter .25s}
+.home .open .sign img{filter:none}
+.home .sign .brand__mark{width:max(50px,5.2vw)}
+.home .sign .brand__word{width:max(108px,11.4vw)}
 .home :is(.sign,.toggle){position:relative;z-index:2}
 .home .toggle{display:flex;align-items:center;gap:.42em;width:auto;height:44px;margin:0;font-weight:600;font-size:max(19px,2.05vw);letter-spacing:-.035em;position:relative;padding-right:1.16em}
 .home .toggle::before{content:"Menu"}
@@ -175,7 +178,10 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 @media(max-width:900px){
   :root{--nav:64px;--g:5.5vw}
   .home{--nav:64px}
-  .home .sign__text,.home .toggle{font-size:20px}
+  .home .toggle{font-size:20px}
+  .home .sign{gap:8px}
+  .home .sign .brand__mark{width:50px}
+  .home .sign .brand__word{width:104px}
   .home .sign{background:var(--paper);border-radius:10px;padding:0 12px;margin-left:-12px;height:44px;display:flex;align-items:center}
   .home .open .sign{background:none}
   .home .toggle{background:var(--paper);border-radius:10px;padding:0 42px 0 14px;margin-right:-10px}
