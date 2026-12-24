@@ -53,3 +53,4 @@
 .page-case .cases{margin-top:3vw}
 @media(max-width:900px){.cs-hero--svc{max-width:none}}
 .page-case h2{white-space:normal;text-wrap:balance!important}
+.cs__film video.wide{aspect-ratio:16/9!important;width:100%!important;max-height:none!important}

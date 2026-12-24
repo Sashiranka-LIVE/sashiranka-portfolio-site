@@ -96,6 +96,25 @@ export const WORKS = [
     },
   },
   {
+    slug: 'night-kade-pos', name: 'Night කඩේ POS', client: 'Dunagaha Night කඩේ', kind: 'Night food shop, Divulapitiya',
+    result: 'One tap per dish, a printed bill in Sinhala, and tonight’s profit before closing.',
+    cat: 'systems', also: ['apps'], platform: 'Android',
+    media: { card: '/projects/night-kade-pos/card.webp', loop: '/projects/night-kade-pos/card-loop.mp4', alt: 'Night කඩේ POS app taking an order for a table' },
+    case: {
+      title: 'An Android POS app for a night food shop.',
+      problem: 'Bills were written by hand, and the profit for the night was a guess.',
+      solution: 'A POS app on one Android phone kept at the shop. It takes orders table by table, prints a real bill in Sinhala on a 58 mm Bluetooth printer, and works offline: no server and no signal needed, everything stays on the shop phone.',
+      features: [
+        ['One tap, one dish', 'Tap a dish, half or full, and it goes on the table’s bill. Take cash or QR, and the change to hand back is shown.'],
+        ['A real bill in Sinhala', 'Printed on a 58 mm Bluetooth printer, with no internet needed. Every bill is kept on the phone.'],
+        ['Profit, before closing', 'Tonight’s profit so far and a monthly profit report, ready to send on WhatsApp or print.'],
+      ],
+      stack: ['Kotlin', 'Jetpack Compose', 'Room', 'ESC/POS printing'],
+      result: null, timeline: null, quote: null,
+      video: { land: '/projects/night-kade-pos/promo-1280x720.mp4', poster: '/projects/night-kade-pos/poster.webp' },
+    },
+  },
+  {
     slug: 'nestora', name: 'Nestora Home Appliances', client: 'Nestora', kind: 'Home appliance store',
     result: 'An online store for appliances, furniture and electronics, with its own admin page.',
     cat: 'web', also: [], platform: 'Web', href: 'https://retail.nestora-21x.pages.dev/',
@@ -116,8 +135,21 @@ export const WORKS = [
   {
     slug: 'overdue', name: 'Project Overdue', client: 'Pharmacies, grocers and hardware shops', kind: 'Shops',
     result: 'A mobile app for shops to track overdue customer payments.',
-    cat: 'apps', also: ['systems'], platform: 'Mobile', concept: true, href: '/services/apps/',
-    media: { card: '/home/case-overdue.webp', alt: 'Project Overdue mobile payment tracker concept', word: 'Overdue' },
+    cat: 'apps', also: ['systems'], platform: 'Mobile', concept: true,
+    media: { card: '/projects/overdue/card.webp', loop: '/projects/overdue/card-loop.mp4', alt: 'Project Overdue app showing LKR 78,430 overdue', word: 'Overdue' },
+    case: {
+      title: 'A payment tracker app concept for shops.',
+      problem: 'Pharmacies, grocers and hardware shops give customers credit, and it is hard to keep track of who owes what.',
+      solution: 'A mobile app concept that keeps every customer’s overdue payment in one list, with how late it is, and marks it off when it is paid.',
+      features: [
+        ['Who owes what', 'Every customer’s overdue amount in one list, with the total at the top.'],
+        ['Days late, at a glance', 'Each payment shows how many days it is overdue.'],
+        ['Reminders, then mark as paid', 'Send reminders to the customers who owe, and mark a payment as paid when it comes in.'],
+      ],
+      stack: ['Mobile app', 'Concept'],
+      result: null, timeline: null, quote: null,
+      video: { land: '/projects/overdue/promo-1280x720.mp4', poster: '/projects/overdue/poster.webp' },
+    },
   },
   {
     slug: 'cove', name: 'Cove', client: 'Brand concept', kind: 'Identity',

@@ -5,7 +5,7 @@ import { BRAND, logoSrc } from '../config.js';
 
 export const ROOT = resolve(__dirname, '../..');
 export const SERVICE_PAGES = ['branding', 'form-to-print', 'apps', 'websites', 'ai', 'systems'];
-export const CASE_PAGES = ['pgf-coach', 'ranapathi-docs', 'travel-with-tivanka', 'lavindry'];
+export const CASE_PAGES = ['pgf-coach', 'ranapathi-docs', 'travel-with-tivanka', 'lavindry', 'night-kade-pos', 'overdue'];
 
 // A real page, run through the same build-time transforms as Vite: the live build unless preview is true.
 export function loadPage(path = 'index.html', brand = BRAND, { preview = false } = {}) {

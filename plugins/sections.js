@@ -130,11 +130,11 @@ export function caseBody(slug, { preview, brand }) {
   const result = c.result ? `<p class="cs__big">${esc(c.result)}</p>` : missing('result, in the client’s words or numbers', 'TODO: what changed for the client. Ask them; add numbers only if they give them.');
   const quote = c.quote ? `<figure class="quote"><blockquote><p>${esc(c.quote.text)}</p></blockquote><figcaption><b>${esc(c.quote.name)}</b><span>${esc(c.quote.role)}</span></figcaption></figure>`
     : missing('testimonial', 'TODO: two or three lines from the client');
-  const showResult = c.result || preview;
-  const showQuote = c.quote || preview;
+  const showResult = !w.concept && (c.result || preview);
+  const showQuote = !w.concept && (c.quote || preview);
   const facts = [
-    ['Client', `${w.client}`], ['Business', w.kind], ['Platform', w.platform],
-    ['Time', c.timeline || (preview ? null : '')],
+    w.concept ? ['Project', 'Concept'] : ['Client', `${w.client}`], [w.concept ? 'For' : 'Business', w.concept ? w.client : w.kind], ['Platform', w.platform],
+    ['Time', c.timeline || (preview && !w.concept ? null : '')],
   ];
   const factRows = facts.map(([k, v]) => {
     if (v === '') return '';
@@ -149,8 +149,8 @@ export function caseBody(slug, { preview, brand }) {
       <dl class="cs__facts">${factRows}</dl>
       <div class="cs__actions">${live}<a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${ARR}</a></div>
       <figure class="cs__film">
-        <video controls playsinline preload="metadata" poster="${c.video.poster}" width="1280" height="720">
-          <source src="${c.video.vert}" type="video/mp4" media="(max-width: 700px)" />
+        <video class="${c.video.vert ? '' : 'wide'}" controls playsinline preload="metadata" poster="${c.video.poster}" width="1280" height="720">
+          ${c.video.vert ? `<source src="${c.video.vert}" type="video/mp4" media="(max-width: 700px)" />` : ''}
           <source src="${c.video.land}" type="video/mp4" />
         </video>
         <figcaption>${esc(w.name)} promo video, with sound</figcaption>
@@ -158,7 +158,7 @@ export function caseBody(slug, { preview, brand }) {
     </section>
 
     <section class="cs-sec" id="story" aria-labelledby="story-title">
-      <h2 id="story-title">The client and the problem<span class="end">.</span></h2>
+      <h2 id="story-title">${w.concept ? 'The problem' : 'The client and the problem'}<span class="end">.</span></h2>
       <div class="cs__cols">
         <p class="cs__big">${esc(c.problem)}</p>
         <p>${esc(c.solution)}</p>

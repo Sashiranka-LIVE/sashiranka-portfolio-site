@@ -113,9 +113,9 @@ describe.each(CASE_PAGES)('case study: %s', (slug) => {
     expect($$('.cs__feats li')).toHaveLength(3);
     expect($$('.cs__stack li').length).toBeGreaterThan(0);
     const srcs = $$('.cs__film source').map((s) => s.getAttribute('src'));
-    expect(srcs).toHaveLength(2);
+    expect(srcs.length).toBeGreaterThan(0);
     for (const s of srcs) expect(existsSync(file(s)), s).toBe(true);
-    expect($('.cs__film source').getAttribute('media')).toBe('(max-width: 700px)');
+    if (srcs.length === 2) expect($('.cs__film source').getAttribute('media')).toBe('(max-width: 700px)');
     expect($('.cs-cta [data-contact]')).not.toBeNull();
     expect($('.cs__next').getAttribute('href')).toMatch(/^\/projects\/[\w-]+\/$/);
     expect($('.cs__next').getAttribute('href')).not.toBe(`/projects/${slug}/`);
@@ -124,7 +124,8 @@ describe.each(CASE_PAGES)('case study: %s', (slug) => {
     loadPage(`projects/${slug}/index.html`);
     expect($('#result')).toBeNull();
     loadPage(`projects/${slug}/index.html`, BRAND, { preview: true });
-    expect($('#result').textContent).toMatch(/TODO/);
+    if (slug === 'overdue') expect($('#result')).toBeNull(); // a concept has no client result
+    else expect($('#result').textContent).toMatch(/TODO/);
   });
 });
 
