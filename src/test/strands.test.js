@@ -5,6 +5,7 @@ import { canDraw } from '../strands/capable.js';
 import { frontAt, knob, plan } from '../strands/route.js';
 
 const ids = ['ai', 'branding', 'work', 'web'];
+const sections = ['services', 'work', 'process', 'studio']; // the sections that own those four titles (cords.js)
 const page = (W, mobile) => { // a page of plausible sizes
   const h = mobile ? 2.6 * W : 0.8 * W, sec = (i) => ({ y: 0.62 * W + i * h, h }), end = (i) => ({ x: (mobile ? 0.72 : 0.38) * W, y: sec(i).y + (mobile ? 0.55 : 0.17) * W, r: 0.006 * W });
   return { W, mobile, hero: { y: 0, h: 0.62 * W }, art: { x: 0, y: 0, k: W / 1612 }, ...Object.fromEntries(ids.map((id, i) => [id, sec(i)])), ends: Object.fromEntries(ids.map((id, i) => [id, end(i)])), foot: 0.62 * W + 4 * h };
@@ -55,7 +56,7 @@ describe('hero artwork', () => {
     expect(document.querySelector('#about [data-brain]').getAttribute('aria-hidden')).toBe('true');
   });
   test('every section after the hero has a title that ends in a dot for its strand', () => {
-    for (const id of ids) expect(document.querySelectorAll(`#${id} h2 .end`)).toHaveLength(1);
+    for (const id of sections) expect(document.querySelectorAll(`#${id} h2 .end`)).toHaveLength(1);
   });
   test('no section carries a number label', () => {
     expect(document.querySelector('main').textContent).not.toMatch(/0\d\s*\/\s/);

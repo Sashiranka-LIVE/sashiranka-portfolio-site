@@ -6,7 +6,7 @@ import { loadPage, ROOT } from './page.js';
 
 const $ = (s, r = document) => r.querySelector(s);
 
-describe.each(['index.html', 'services/websites/index.html'])('Nestora tour on %s', (path) => {
+describe.each(['services/websites/index.html'])('Nestora tour on %s', (path) => {
   beforeEach(() => loadPage(path));
   test('a framed, muted, inline video with local sources and a poster that exist', () => {
     const v = $('[data-tour] video');

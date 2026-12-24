@@ -4,10 +4,11 @@ import { defineConfig } from 'vite';
 import { brandPlugin } from './plugins/brand.js';
 import { BRAND, logoSrc } from './src/config.js';
 
-// every page: index.html plus services/<slug>/index.html
-const services = readdirSync(resolve(__dirname, 'services'), { withFileTypes: true })
+// every page: index.html plus services/<slug>/index.html and projects/<slug>/index.html
+const pages = (dir) => readdirSync(resolve(__dirname, dir), { withFileTypes: true })
   .filter((d) => d.isDirectory())
-  .map((d) => [`services/${d.name}`, resolve(__dirname, 'services', d.name, 'index.html')]);
+  .map((d) => [`${dir}/${d.name}`, resolve(__dirname, dir, d.name, 'index.html')]);
+const services = [...pages('services'), ...pages('projects')];
 
 export default defineConfig({
   build: {

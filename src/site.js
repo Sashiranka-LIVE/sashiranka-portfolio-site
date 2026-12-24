@@ -12,10 +12,24 @@ export function activeIndex(tops, line, atEnd) {
 
 export const stepSlide = (i, dir, n) => (i + dir + n) % n;
 
+/** The brief as text: the optional quote details, then the message. */
+export function briefText({ note, service, budget, deadline }) {
+  const lines = [service && `Service: ${service}`, budget && `Budget: LKR ${budget}`, deadline && `Deadline: ${deadline}`].filter(Boolean);
+  return lines.length ? `${lines.join('\n')}\n\n${note}` : note;
+}
+
 /** mailto: URL for the contact form. Spaces stay %20 (mail apps show "+" literally). */
-export function mailtoDraft({ email, subject, name, note }) {
-  const body = `Hi Sashiranka,\n\n${note}\n\n${name}`;
+export function mailtoDraft({ email, subject, name, note, service, budget, deadline }) {
+  const body = `Hi Sashiranka,\n\n${briefText({ note, service, budget, deadline })}\n\n${name}`;
   return `mailto:${email}?subject=${encodeURIComponent(`${subject} — ${name}`)}&body=${encodeURIComponent(body)}`;
+}
+
+/** wa.me link with the brief filled in, for the number already on the page's WhatsApp link. */
+export function whatsappDraft(href, { name, note, service, budget, deadline }) {
+  const number = href.match(/wa\.me\/(\d+)/)?.[1];
+  if (!number) return null;
+  const text = `Hi Sashiranka, I'm ${name}.\n\n${briefText({ note, service, budget, deadline })}`;
+  return `https://wa.me/${number}?text=${encodeURIComponent(text)}`;
 }
 
 export function initHeader(doc = document) {
@@ -107,14 +121,63 @@ export function initContact({ doc = document, navigate = (url) => { location.hre
     status.textContent = '';
     box.showModal();
   }));
+  const read = () => {
+    const v = (k) => form.elements[k]?.value.trim() || '';
+    return { name: v('client'), note: v('message'), service: v('service'), budget: v('budget'), deadline: v('deadline') };
+  };
   form.addEventListener('submit', (e) => {
     e.preventDefault();
-    const name = form.elements.client.value.trim();
-    const note = form.elements.message.value.trim();
-    if (!name || !note) { status.textContent = 'Enter your name and a brief message.'; return; }
+    const brief = read();
+    if (!brief.name || !brief.note) { status.textContent = 'Enter your name and a brief message.'; return; }
     status.textContent = 'Send the draft in your email app. If it does not open, email me at the address below.';
-    navigate(mailtoDraft({ email, subject, name, note }));
+    navigate(mailtoDraft({ email, subject, ...brief }));
   });
+  // "Send on WhatsApp": the same brief, as a WhatsApp message
+  form.querySelector('[data-wa]')?.addEventListener('click', (e) => {
+    const brief = read();
+    if (!brief.name || !brief.note) { e.preventDefault(); status.textContent = 'Enter your name and a brief message.'; return; }
+    const url = whatsappDraft(e.currentTarget.getAttribute('href'), brief);
+    if (url) e.currentTarget.setAttribute('href', url);
+  });
+  // a link can choose the service: data-service="Mobile apps"
+  doc.querySelectorAll('[data-contact][data-service]').forEach((link) => link.addEventListener('click', () => {
+    if (form.elements.service) form.elements.service.value = link.dataset.service;
+  }));
+}
+
+/** Selected work: the category buttons show only the cards in that category. */
+export function filterCards(cards, cat) {
+  return cards.map((c) => cat === 'all' || (c.dataset.cats || '').split(' ').includes(cat));
+}
+
+export function initWorkFilter(doc = document) {
+  const buttons = [...doc.querySelectorAll('[data-filter]')];
+  const cards = [...doc.querySelectorAll('[data-cases] .case')];
+  const empty = doc.querySelector('[data-empty]');
+  if (!buttons.length || !cards.length) return;
+  const show = (cat) => {
+    const vis = filterCards(cards, cat);
+    cards.forEach((c, i) => { c.hidden = !vis[i]; });
+    buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.filter === cat)));
+    if (empty) empty.hidden = vis.some(Boolean);
+  };
+  buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.filter)));
+}
+
+/** Card films: a short muted loop plays while its card is on screen (not with reduced motion or Save-Data). */
+export function initCardLoops(doc = document) {
+  const vids = [...doc.querySelectorAll('video.case__loop[data-src]')];
+  if (!vids.length || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
+  if (!('IntersectionObserver' in window)) return;
+  const io = new IntersectionObserver((entries) => {
+    for (const { target: v, isIntersecting } of entries) {
+      if (isIntersecting) {
+        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
+        v.play().catch(() => {});
+      } else v.pause();
+    }
+  }, { threshold: 0.35 });
+  vids.forEach((v) => io.observe(v));
 }
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));

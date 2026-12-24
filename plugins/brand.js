@@ -4,6 +4,7 @@
 //  - every <mark class="todo" data-todo="..."> is listed when building, so placeholders never ship unnoticed
 import { existsSync, readdirSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import { applyNeeds, caseBody, packages, processSteps, servicesCards, testimonials, trustStrip, whatsapp, workCards, workFilters } from './sections.js';
 
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -14,6 +15,7 @@ export const todo = (label, text = `TODO: ${label}`) =>
 export function injectBrand(html, brand) {
   return html.replace(/%BRAND\.(\w+)%/g, (m, key) => {
     if (key === 'company' && brand.companyTodo) return todo('Company legal name', `TODO: ${brand.company}`);
+    if (key in brand && brand[key] == null) return todo(`BRAND.${key} in src/config.js`, `TODO: ${key}`);
     return key in brand && brand[key] != null ? esc(brand[key]) : m;
   });
 }
@@ -114,6 +116,36 @@ export function includePartials(html, root) {
   });
 }
 
+/** Every build-time transform, in order. `preview` keeps TODO placeholders (dev server and preview build). */
+export function renderPage(html, { brand, root = process.cwd(), preview = false } = {}) {
+  let out = applyNeeds(includePartials(html, root), brand, preview);
+  const pk = packages({ preview });
+  const blocks = {
+    'services:cards': () => servicesCards(),
+    'work:filters': () => workFilters(),
+    'work:cards': () => workCards(),
+    'work:systems': () => workCards((w) => w.cat === 'systems' || w.also.includes('systems')),
+    trust: () => trustStrip({ preview }),
+    testimonials: () => testimonials({ preview }),
+    process: () => processSteps({ preview }),
+    'packages:cards': () => pk.cards,
+    'packages:yearly': () => pk.yearly,
+    whatsapp: () => whatsapp(brand, { preview }),
+    'whatsapp:link': () => whatsapp(brand, { preview, cls: 'line-link' }),
+    'whatsapp:quote': () => whatsapp(brand, { preview, cls: 'cta cta--wa', label: 'Send on WhatsApp' }),
+  };
+  out = out.replace(/<!--\s*(case):([\w-]+)\s*-->/g, (_, k, slug) => caseBody(slug, { preview, brand }))
+    .replace(/<!--\s*((?:services|work|packages|whatsapp):[\w-]+|trust|testimonials|process|whatsapp)\s*-->/g, (m, key) => (blocks[key] ? blocks[key]() : m))
+    .replace(/<!--\s*gallery:(\w+)\s*-->/g, (_, kind) => galleryHtml(resolve(root, 'public/work', kind), { kind, base: `/work/${kind}/` }));
+  out = injectFilm(injectBrand(out, brand), root);
+  if (preview) {
+    // never counted or indexed: no analytics beacon, and search engines are told to stay away
+    out = out.replace(/\s*<script[^>]*cloudflareinsights[^>]*><\/script>/, '')
+      .replace('</head>', '  <meta name="robots" content="noindex" />\n</head>');
+  }
+  return out;
+}
+
 export function brandPlugin({ brand, root = process.cwd() } = {}) {
   let isBuild = false;
   return {
@@ -121,15 +153,12 @@ export function brandPlugin({ brand, root = process.cwd() } = {}) {
     configResolved(c) { isBuild = c.command === 'build'; },
     transformIndexHtml: {
       order: 'pre',
-      handler(html) {
-        let out = includePartials(html, root).replace(/<!--\s*gallery:(\w+)\s*-->/g, (_, kind) =>
-          galleryHtml(resolve(root, 'public/work', kind), { kind, base: `/work/${kind}/` }));
-        out = injectFilm(injectBrand(out, brand), root);
-        // the analytics beacon only works on the live domain; keep it out of the dev server
-        if (!isBuild) out = out.replace(/\s*<script[^>]*cloudflareinsights[^>]*><\/script>/, '');
+      handler(html, ctx) {
+        const preview = !isBuild || process.env.SITE_PREVIEW === '1';
+        const out = renderPage(html, { brand, root, preview });
         if (isBuild) {
           const list = findTodos(out);
-          if (list.length) console.warn(`\n[brand] ${list.length} TODO placeholder(s) in index.html:\n${list.map((t) => `  - ${t}`).join('\n')}\n`);
+          if (list.length) console.warn(`\n[brand] ${list.length} TODO placeholder(s) in ${ctx?.path || 'a page'}:\n${list.map((t) => `  - ${t}`).join('\n')}\n`);
         }
         return out;
       },

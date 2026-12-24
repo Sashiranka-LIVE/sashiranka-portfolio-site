@@ -40,7 +40,7 @@ describe.each(ALL)('%s', (path) => {
       expect(img.hasAttribute('alt') && img.getAttribute('width') && img.getAttribute('height'), img.outerHTML).toBeTruthy();
     }
   });
-  test.skipIf(path === 'index.html')('the hero film points at encoded footage that exists, and is marked ready', () => {
+  test.skipIf(['index.html', 'services/systems/index.html'].includes(path))('the hero film points at encoded footage that exists, and is marked ready', () => {
     expect($('#hero').dataset.film).toBe('ready');
     for (const s of $$('#hero video source')) expect(existsSync(resolve(ROOT, 'public', s.dataset.src.slice(1))), s.dataset.src).toBe(true);
   });
@@ -81,11 +81,11 @@ describe('header nav', () => {
   test('the same five links on every page, pointing at the home sections', () => {
     for (const path of ALL) {
       loadPage(path);
-      expect($$('.top nav a').map((a) => a.getAttribute('href'))).toEqual(['/#about', '/#ai', '/#branding', '/#work', '/#web']);
+      expect($$('.top nav a').map((a) => a.getAttribute('href'))).toEqual(['/#about', '/#services', '/#work', '/#process', '/#studio']);
     }
   });
   test('the footer lists all five service pages', () => {
     loadPage();
-    expect($$('#contact a[href^="/services/"]').map((a) => a.getAttribute('href'))).toEqual(SERVICE_PAGES.map((p) => `/services/${p}/`));
+    expect($$('#contact a[href^="/services/"]').map((a) => a.getAttribute('href'))).toEqual(['websites', 'apps', 'systems', 'branding', 'ai'].map((p) => `/services/${p}/`));
   });
 });

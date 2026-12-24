@@ -90,8 +90,8 @@ describe('mailtoDraft', () => {
 describe('home page (your design)', () => {
   beforeEach(() => loadPage());
 
-  test('sections in order: about, ai, branding, work, web, then contact', () => {
-    expect($$('main > section').map((s) => s.id)).toEqual(['about', 'ai', 'branding', 'work', 'web']);
+  test('live build: sections in the plan order; the ones still waiting on content are left out', () => {
+    expect($$('main > section').map((s) => s.id)).toEqual(['about', 'services', 'work', 'process', 'studio']);
     expect($('footer#contact')).not.toBeNull();
   });
   test('heading, summary and main call to action', () => {
@@ -108,13 +108,13 @@ describe('home page (your design)', () => {
     expect(document.documentElement.innerHTML.replaceAll('https://vzip-web.github.io/Tineesha-portfolio/', '')).not.toMatch(/VZiP/i);
     expect($('#about .todo')).toBeNull();
   });
-  test('the Web section shows Nestora, not Free Paradise', () => {
-    expect($('#web .showcase a').getAttribute('href')).toBe('https://retail.nestora-21x.pages.dev/');
-    expect($('#web').innerHTML).not.toMatch(/Paradise/i);
+  test('Selected work shows Nestora, not Free Paradise', () => {
+    expect($$('#work a').map((a) => a.getAttribute('href'))).toContain('https://retail.nestora-21x.pages.dev/');
+    expect($('#work').innerHTML).not.toMatch(/Paradise/i);
   });
   test('every service page is linked from the home page', () => {
     const hrefs = $$('main a').map((a) => a.getAttribute('href'));
-    for (const p of ['branding', 'form-to-print', 'apps', 'websites', 'ai']) expect(hrefs).toContain(`/services/${p}/`);
+    for (const p of ['branding', 'systems', 'apps', 'websites', 'ai']) expect(hrefs).toContain(`/services/${p}/`);
   });
 });
 
@@ -139,18 +139,7 @@ describe('header', () => {
   test('on a service page the matching nav item is marked as the current page', () => {
     loadPage('services/websites/index.html');
     initHeader();
-    expect($('nav a[aria-current="page"]').getAttribute('href')).toBe('/#web');
-  });
-});
-
-describe('Cove gallery', () => {
-  beforeEach(() => { loadPage(); initGallery(); });
-  test('arrows step through the four views and update the caption', () => {
-    $('[data-step="1"]').click();
-    expect($('#cove').dataset.view).toBe('1');
-    expect($('#caption').textContent).toMatch(/Identity manual/);
-    $('[data-step="-1"]').click(); $('[data-step="-1"]').click();
-    expect($('#cove').dataset.view).toBe('3');
+    expect($('nav a[aria-current="page"]').getAttribute('href')).toBe('/#services');
   });
 });
 

@@ -1,23 +1,146 @@
 import { describe, expect, test } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadPage } from './page.js';
+import { CASE_PAGES, loadPage, ROOT, servesPath } from './page.js';
+import { CATEGORIES, WORKS } from '../projects.js';
+import { filterCards, initWorkFilter, mailtoDraft, whatsappDraft } from '../site.js';
+import { applyNeeds } from '../../plugins/sections.js';
+import { BRAND } from '../config.js';
 
-describe('Section 03 cards carry each business logo', () => {
-  test('every card has a logo badge inside its image frame', () => {
-    loadPage();
-    const cases = [...document.querySelectorAll('#work .case')];
-    expect(cases).toHaveLength(3);
-    for (const c of cases) expect(c.querySelector('.frame .case__logo'), c.href).not.toBeNull();
+const $ = (s) => document.querySelector(s);
+const $$ = (s) => [...document.querySelectorAll(s)];
+const file = (url) => resolve(ROOT, 'public', url.slice(1));
+
+describe('the work list (src/projects.js)', () => {
+  test('five categories, Business systems among them, each with a service page', () => {
+    expect(CATEGORIES.map((c) => c.name)).toEqual(['Websites & web stores', 'Mobile apps', 'Business systems', 'Branding & design', 'AI & software']);
+    for (const c of CATEGORIES) expect(servesPath(c.href).ok, c.href).toBe(true);
   });
-  test('Salt & Fade and Inspire College use their real logo files, with alt text', () => {
+  test('every work has one main category and at most two more, all real', () => {
+    const ids = CATEGORIES.map((c) => c.id);
+    for (const w of WORKS) {
+      expect(ids, w.slug).toContain(w.cat);
+      expect(w.also.length).toBeLessThanOrEqual(2);
+      for (const a of w.also) expect(ids).toContain(a);
+    }
+  });
+  test('every image and film a work names exists', () => {
+    for (const w of WORKS) {
+      expect(existsSync(file(w.media.card)), w.media.card).toBe(true);
+      if (w.media.loop) expect(existsSync(file(w.media.loop)), w.media.loop).toBe(true);
+      if (w.case) for (const f of Object.values(w.case.video)) expect(existsSync(file(f)), f).toBe(true);
+    }
+  });
+  test('no client words, results or times are made up: they stay empty until the client gives them', () => {
+    for (const w of WORKS.filter((x) => x.case)) {
+      expect(w.case.result).toBeNull();
+      expect(w.case.timeline).toBeNull();
+      expect(w.case.quote).toBeNull();
+    }
+  });
+});
+
+describe('Selected work on the home page', () => {
+  test('a card for every work, with its category and platform tags', () => {
     loadPage();
-    const imgs = [...document.querySelectorAll('#work .case__logo img')];
+    const cards = $$('#work .case');
+    expect(cards).toHaveLength(WORKS.length);
+    expect(cards[0].querySelector('.case__tags').textContent).toBe('Mobile appsAndroid');
+  });
+  test('case study cards go to their own page; concepts say so', () => {
+    loadPage();
+    expect($$('#work .case[href^="/projects/"]').map((a) => a.getAttribute('href'))).toEqual(CASE_PAGES.map((p) => `/projects/${p}/`));
+    expect($$('#work .case__flag').filter((f) => f.textContent === 'Concept')).toHaveLength(2);
+  });
+  test('Salt & Fade and Inspire College keep their logo files; Overdue its wordmark', () => {
+    loadPage();
+    const imgs = $$('#work .case__logo img');
     expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(['Salt & Fade', 'Inspire College']);
-    for (const i of imgs) expect(existsSync(resolve(process.cwd(), 'public', i.getAttribute('src').slice(1)))).toBe(true);
+    for (const i of imgs) expect(existsSync(file(i.getAttribute('src')))).toBe(true);
+    expect($('#work .case__logo--word').textContent.trim()).toBe('Overdue');
   });
-  test('Overdue shows its app name as a wordmark (no real logo yet)', () => {
+  test('the category buttons filter the cards; AI shows a note while it has no work', () => {
     loadPage();
-    expect(document.querySelectorAll('#work .case')[2].querySelector('.case__logo').textContent.trim()).toBe('Overdue');
+    initWorkFilter();
+    const visible = () => $$('#work .case').filter((c) => !c.hidden).length;
+    $('[data-filter="systems"]').click();
+    expect(visible()).toBe(WORKS.filter((w) => w.cat === 'systems' || w.also.includes('systems')).length);
+    expect($('[data-filter="systems"]').getAttribute('aria-pressed')).toBe('true');
+    expect($('[data-empty]').hidden).toBe(true);
+    $('[data-filter="ai"]').click();
+    expect(visible()).toBe(0);
+    expect($('[data-empty]').hidden).toBe(false);
+    $('[data-filter="all"]').click();
+    expect(visible()).toBe(WORKS.length);
+  });
+  test('filterCards', () => {
+    const c = (cats) => ({ dataset: { cats } });
+    expect(filterCards([c('apps brand'), c('web')], 'brand')).toEqual([true, false]);
+    expect(filterCards([c('apps'), c('web')], 'all')).toEqual([true, true]);
+  });
+});
+
+describe('placeholders never ship', () => {
+  test('the live build has no TODO on the home page, Business systems or a case study', () => {
+    for (const path of ['index.html', 'services/systems/index.html', ...CASE_PAGES.map((p) => `projects/${p}/index.html`)]) {
+      const html = loadPage(path);
+      expect(html, path).not.toMatch(/class="todo"|TODO/);
+    }
+  });
+  test('the preview shows each missing piece as a TODO, and is kept out of search and analytics', () => {
+    const html = loadPage('index.html', BRAND, { preview: true });
+    for (const id of ['trust', 'testimonials', 'packages']) expect($(`#${id}`), id).not.toBeNull();
+    expect(html).toMatch(/TODO: WhatsApp/);
+    expect($('meta[name="robots"]').getAttribute('content')).toBe('noindex');
+    expect($('script[src*="cloudflareinsights"]')).toBeNull();
+  });
+  test('needs blocks: kept with data or in preview, dropped otherwise', () => {
+    const h = 'a<!-- needs:whatsapp -->W<!-- /needs:whatsapp -->b';
+    expect(applyNeeds(h, { whatsapp: null }, false)).toBe('ab');
+    expect(applyNeeds(h, { whatsapp: null }, true)).toBe('aWb');
+    expect(applyNeeds(h, { whatsapp: '94770000000' }, false)).toBe('aWb');
+  });
+  test('with a WhatsApp number set, the live build shows a wa.me button in the hero', () => {
+    loadPage('index.html', { ...BRAND, whatsapp: '94770000000' });
+    expect($('#about a.wa').getAttribute('href')).toMatch(/^https:\/\/wa\.me\/94770000000\?text=/);
+  });
+});
+
+describe.each(CASE_PAGES)('case study: %s', (slug) => {
+  test('title, problem, three features, stack, the promo video and a call to action', () => {
+    loadPage(`projects/${slug}/index.html`);
+    expect($$('h1')).toHaveLength(1);
+    expect($$('.cs__feats li')).toHaveLength(3);
+    expect($$('.cs__stack li').length).toBeGreaterThan(0);
+    const srcs = $$('.cs__film source').map((s) => s.getAttribute('src'));
+    expect(srcs).toHaveLength(2);
+    for (const s of srcs) expect(existsSync(file(s)), s).toBe(true);
+    expect($('.cs__film source').getAttribute('media')).toBe('(max-width: 700px)');
+    expect($('.cs-cta [data-contact]')).not.toBeNull();
+    expect($('.cs__next').getAttribute('href')).toMatch(/^\/projects\/[\w-]+\/$/);
+    expect($('.cs__next').getAttribute('href')).not.toBe(`/projects/${slug}/`);
+  });
+  test('the live build leaves out the result section until the client gives one', () => {
+    loadPage(`projects/${slug}/index.html`);
+    expect($('#result')).toBeNull();
+    loadPage(`projects/${slug}/index.html`, BRAND, { preview: true });
+    expect($('#result').textContent).toMatch(/TODO/);
+  });
+});
+
+describe('quote form', () => {
+  test('the email draft carries service, budget and deadline when given', () => {
+    const url = mailtoDraft({ email: 'a@b.c', subject: 'Quote', name: 'Nimal', note: 'A shop app', service: 'Mobile apps', budget: '100000', deadline: '2027-02-01' });
+    const body = decodeURIComponent(url.split('body=')[1]);
+    expect(body).toContain('Service: Mobile apps\nBudget: LKR 100000\nDeadline: 2027-02-01\n\nA shop app');
+  });
+  test('the WhatsApp draft keeps the number from the page and fills in the brief', () => {
+    const url = whatsappDraft('https://wa.me/94770000000?text=x', { name: 'Nimal', note: 'A shop app', service: '', budget: '', deadline: '' });
+    expect(url).toBe(`https://wa.me/94770000000?text=${encodeURIComponent("Hi Sashiranka, I'm Nimal.\n\nA shop app")}`);
+    expect(whatsappDraft('https://example.com', { name: 'a', note: 'b' })).toBeNull();
+  });
+  test('the dialog asks for service, budget and deadline', () => {
+    loadPage();
+    for (const n of ['client', 'service', 'budget', 'deadline', 'message']) expect($(`#brief [name="${n}"]`), n).not.toBeNull();
   });
 });

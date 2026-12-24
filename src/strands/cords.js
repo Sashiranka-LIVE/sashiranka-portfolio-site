@@ -64,12 +64,15 @@ void main(){
 const DOT_F = `in vec3 vC; in float vA; out vec4 o; void main(){ vec2 q = gl_PointCoord * 2.0 - 1.0; float d = length(q), w = fwidth(d);
   float a = (1.0 - smoothstep(1.0 - w * 1.5, 1.0, d)) * vA; vec3 c = mix(vC * 0.82, mix(vC, vec3(1.0), 0.65), smoothstep(0.55, 0.1, length(q + vec2(0.3, 0.35)))); o = vec4(c, 1.0) * a; }`;
 
+/** The route has four titles (route.js names them ai, branding, work, web); these are the sections that own them now. */
+export const TITLE_SECTIONS = { ai: 'services', branding: 'work', work: 'process', web: 'studio' };
+
 /** Where everything on the page is, measured from the top of <main>. */
 export function readPage(main, figure, mobile) {
   const top = main.getBoundingClientRect().top, left = main.getBoundingClientRect().left, rect = (el) => { const r = el.getBoundingClientRect(); return { x: r.left - left, y: r.top - top, w: r.width, h: r.height }; };
   const f = rect(figure), L = { W: main.clientWidth, H: main.offsetHeight, mobile, art: { x: f.x, y: f.y, k: f.w / ART.w }, hero: rect(main.querySelector('#about')), ends: {}, foot: main.offsetHeight };
-  for (const id of ['ai', 'branding', 'work', 'web']) {
-    const sec = main.querySelector(`#${id}`), dot = sec.querySelector('h2 .end'), h = sec.querySelector('h2');
+  for (const [id, section] of Object.entries(TITLE_SECTIONS)) {
+    const sec = main.querySelector(`#${section}`), dot = sec.querySelector('h2 .end'), h = sec.querySelector('h2');
     L[id] = rect(sec);
     // offsets, not the box: the title may still be on its way in
     let x = dot.offsetWidth / 2, y = dot.offsetHeight / 2; for (let e = dot; e && e !== main; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
@@ -118,7 +121,7 @@ export function mountCords(holder, { main, figure, still = false, isMobile = () 
         const goal = frontAt(P.reach, S + seen * 0.92), gap = goal - front;
         if (gap > 0) front += Math.min(gap, Math.max(1150 * P.unit, gap * 1.7) * dt); // it never draws back
       }
-      for (const g of P.gaps) if (g.title && front > g.s && !arrived.has(g.title)) { arrived.add(g.title); onArrive?.(g.title); }
+      for (const g of P.gaps) if (g.title && front > g.s && !arrived.has(g.title)) { arrived.add(g.title); onArrive?.(TITLE_SECTIONS[g.title]); }
       const k = 1 - Math.exp(-dt * 6); at.x += (aim.x - at.x) * k; at.y += (aim.y + S - at.y) * k; at.z += (aim.z - at.z) * k;
       canvas.style.transform = `translate3d(0,${top}px,0)`;
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
