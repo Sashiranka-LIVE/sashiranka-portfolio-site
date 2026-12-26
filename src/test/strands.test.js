@@ -39,9 +39,9 @@ test('a strand ends in a bulb: wider than the strand, closed at the tip', () => 
 
 describe('canDraw', () => {
   const gl = { getContext: () => ({ getExtension: () => null }) };
-  test('any browser with WebGL 2, unless it is saving data', () => {
+  test('any browser with WebGL 2, Data Saver on or not', () => {
     expect(canDraw({}, () => gl)).toBe(true);
-    expect(canDraw({ connection: { saveData: true } }, () => gl)).toBe(false);
+    expect(canDraw({ connection: { saveData: true } }, () => gl)).toBe(true);
     expect(canDraw({}, () => ({ getContext: () => null }))).toBe(false);
     expect(canDraw({}, () => { throw new Error('no'); })).toBe(false);
   });
