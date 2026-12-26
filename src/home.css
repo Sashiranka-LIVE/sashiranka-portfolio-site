@@ -329,3 +329,32 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
 }
 .cases__empty[hidden]{display:none}
 .trust__kinds{background:var(--paper);padding:.3em .6em;border-radius:.5em}
+
+/* ===== phones, calmer (Dec 2026): fewer boxes, numbers and arrows, so each section reads at a glance */
+@media(max-width:900px){
+  /* hero: two quiet buttons, no arrows */
+  #about .actions svg{display:none}
+  #about .actions{gap:8px}
+  .home main #about .cta,#about .pill{font-size:15px;font-weight:540;padding:.72em 1.05em;border-width:1.5px;border-radius:10px}
+  .summary{font-size:clamp(16px,4.4vw,19px);font-weight:500}
+  .role{font-size:13px;opacity:.72}
+
+  /* What I can build for you: a plain list, title and one line each */
+  .svcs{gap:0;margin-top:22px;border-top:1.5px solid var(--rule)}
+  .svc{gap:3px;padding:14px 0;border:0;border-bottom:1.5px solid var(--rule);border-radius:0;background:none}
+  .svc:hover{background:none;color:inherit;translate:none}
+  .svc__no,.svc__count,.svc h3 svg{display:none}
+  .svc h3{font-size:19px;font-weight:600}
+  .svc p{font-size:14px;line-height:1.4;opacity:.72}
+
+  /* Selected work: one quiet row of filters, lighter cards */
+  .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--g));padding-inline:var(--g);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
+  .filters::-webkit-scrollbar{display:none}
+  .chip{flex:none;font-size:14px;font-weight:520;border-width:1.5px;padding:.4em .95em;min-height:40px}
+  .case h3{font-size:21px}
+  .case h3 svg{display:none}
+  .case p{font-size:15px;opacity:.85}
+  .case__tags li,.case__tags li:first-child{background:none;color:inherit;padding:0;font-size:13px;opacity:.6}
+  .case__tags li+li::before{content:"·";margin-right:6px}
+  .case__flag{font-size:11px;font-weight:560;padding:.32em .7em}
+}
