@@ -23,7 +23,7 @@ void main(){
   o = vec4(min(rgb, vec3(c.a)), c.a) * on;
 }`;
 
-const load = (src) => new Promise((ok, no) => { const i = new Image(); i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
+const load = (src, cors) => new Promise((ok, no) => { const i = new Image(); if (cors) i.crossOrigin = 'anonymous'; i.decoding = 'async'; i.onload = () => ok(i); i.onerror = no; i.src = src; });
 
 /** img: the still brain this stands in for (its current source is used). Resolves to { frame(t, dt), destroy() } or null. */
 export async function mountBrain(canvas, img, { map, still = false } = {}) {
@@ -37,7 +37,12 @@ export async function mountBrain(canvas, img, { map, still = false } = {}) {
     if (pre) { gl.generateMipmap(gl.TEXTURE_2D); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); } else gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
     for (const k of [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T]) gl.texParameteri(gl.TEXTURE_2D, k, gl.CLAMP_TO_EDGE);
   };
-  tex(art, 0, true); tex(flow, 1, false);
+  // a host that redirects images to another server (a CDN, a preview host) makes them unusable as textures
+  // unless they are fetched with CORS: try that once before giving up on the live brain
+  try { tex(art, 0, true); tex(flow, 1, false); } catch {
+    const [a2, f2] = await Promise.all([load(img.currentSrc || img.src, true), load(map, true)]);
+    tex(a2, 0, true); tex(f2, 1, false);
+  }
   gl.useProgram(prog.p); gl.uniform1i(prog.u.uArt, 0); gl.uniform1i(prog.u.uMap, 1);
   const size = () => {
     const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, phone() ? 1.5 : 2), w = Math.min(2400, Math.round(r.width * k)), h = Math.round((w * 976) / 1612);
