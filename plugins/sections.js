@@ -57,10 +57,9 @@ function card(w) {
   const logo = m.logo
     ? `<span class="case__logo${m.logo.wide ? ' case__logo--wide' : ''}"><img src="${m.logo.src}" alt="${esc(m.logo.alt)}" width="${m.logo.w}" height="${m.logo.h}" loading="lazy" decoding="async" /></span>`
     : m.word ? `<span class="case__logo case__logo--word">${esc(m.word)}<i aria-hidden="true"></i></span>` : '';
-  const loop = m.loop ? `<video class="case__loop" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" aria-hidden="true" data-src="${m.loop}"></video>` : '';
   const tags = [categoryName(w.cat), w.platform].map((t) => `<li>${esc(t)}</li>`).join('');
   return `<a class="case" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
-          <div class="frame"><img src="${m.card}" alt="${esc(m.alt)}" width="720" height="720" loading="lazy" decoding="async" />${loop}${logo}${flag}</div>
+          <div class="frame"><img src="${m.card}" alt="${esc(m.alt)}" width="720" height="720" loading="lazy" decoding="async" />${logo}${flag}</div>
           <p class="case__client">${esc(w.client)}${w.kind && w.kind !== w.client ? ` · ${esc(w.kind)}` : ''}</p>
           <h3>${esc(w.name)} ${ARR}</h3>
           <p>${esc(w.result)}</p>
@@ -149,10 +148,10 @@ export function caseBody(slug, { preview, brand }) {
       <dl class="cs__facts">${factRows}</dl>
       <div class="cs__actions">${live}<a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${ARR}</a></div>
       <figure class="cs__film">
-        <video controls playsinline preload="metadata" poster="${c.video.poster}" width="1280" height="720">
+        <video controls playsinline preload="none" poster="${c.video.poster}" width="1280" height="720">
           <source src="${c.video.land}" type="video/mp4" />
         </video>
-        <figcaption>${esc(w.name)} promo video, with sound</figcaption>
+        <figcaption>${esc(w.name)} promo video, with sound. Tap to play.</figcaption>
       </figure>
     </section>
 

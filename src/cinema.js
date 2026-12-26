@@ -42,20 +42,29 @@ export function initRecede(doc = document, { motion = motionOK() } = {}) {
 const PIECES = ':is(.tag, h2, .lead, .description, .services > li, .links, .apps, .gallery, .case, .accordion, .tools, .actions, .showcase, .line-link)';
 
 export function initReveal(doc = document, { motion = motionOK(), pieces = PIECES } = {}) {
-  if (!motion) return;
+  if (!motion || !('IntersectionObserver' in window)) return;
+  // Each piece is watched on its own. Watching whole sections broke on phones: a section taller than about
+  // five screens (Selected work, one card under another) can never be 18% on screen, so its cards stayed hidden.
+  const show = (el) => { el.classList.add('in'); io.unobserve(el); };
   const io = new IntersectionObserver((entries) => {
-    for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
-  }, { threshold: 0.18 });
+    for (const e of entries) if (e.isIntersecting || e.boundingClientRect.bottom < 0) show(e.target); // scrolled past in one fling: show it too
+  }, { threshold: 0, rootMargin: '0px 0px -6% 0px' });
+  const all = [];
   for (const sec of sectionsAfterHero(doc)) {
     const found = [...sec.querySelectorAll(pieces)].filter((el) => !el.parentElement.closest('.rv'));
-    let i = 0;
+    let i = 0, last = null;
     for (const el of found) {
       if (el.closest('.rv')) continue;
+      // pieces side by side rise one after another; a piece further down the page starts its own count
+      const top = el.offsetTop; if (last != null && top > last + 40) i = 0; last = top;
       el.classList.add('rv');
-      el.style.setProperty('--i', String(i++));
+      el.style.setProperty('--i', String(Math.min(i++, 4)));
+      all.push(el); io.observe(el);
     }
-    io.observe(sec);
   }
+  // a safety net: whatever the browser never reported is shown once the page has settled
+  const late = () => setTimeout(() => all.forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight) show(el); }), 2500);
+  if (doc.readyState === 'complete') late(); else addEventListener('load', late, { once: true });
 }
 
 export function initSmoothScroll({ motion = motionOK() } = {}) {

@@ -164,22 +164,6 @@ export function initWorkFilter(doc = document) {
   buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.filter)));
 }
 
-/** Card films: a short muted loop plays while its card is on screen (not with reduced motion or Save-Data). */
-export function initCardLoops(doc = document) {
-  const vids = [...doc.querySelectorAll('video.case__loop[data-src]')];
-  if (!vids.length || matchMedia('(prefers-reduced-motion: reduce)').matches || navigator.connection?.saveData) return;
-  if (!('IntersectionObserver' in window)) return;
-  const io = new IntersectionObserver((entries) => {
-    for (const { target: v, isIntersecting } of entries) {
-      if (isIntersecting) {
-        if (!v.src) { v.src = v.dataset.src; v.addEventListener('playing', () => v.classList.add('on'), { once: true }); }
-        v.play().catch(() => {});
-      } else v.pause();
-    }
-  }, { threshold: 0.35 });
-  vids.forEach((v) => io.observe(v));
-}
-
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /**

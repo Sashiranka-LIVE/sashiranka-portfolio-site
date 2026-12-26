@@ -1,5 +1,5 @@
 // Nestora tour: a silent screen recording (sped up 1.75× at encode time) in a browser frame.
-// No controls: it plays muted on a loop while on screen and pauses when it scrolls away.
+// It no longer plays by itself (it made the page slow): the visitor taps play. initTour is kept for a later opt-in.
 // With reduced motion it never autoplays and the poster (the store's home page) stays.
 export function initTour(root, { autoplay = !matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
   const v = root?.querySelector('video');

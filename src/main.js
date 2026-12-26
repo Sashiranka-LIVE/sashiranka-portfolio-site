@@ -2,7 +2,6 @@
 import { initHero } from './hero/HeroSection.js';
 import { initBgFx, initContact, initHeader, initHeroFx } from './site.js';
 import { initTilt } from './ui.js';
-import { initTours } from './tour.js';
 import { initRecede, initReveal } from './cinema.js';
 
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -13,7 +12,6 @@ initContact();
 initBgFx();
 initHeroFx();
 initHero();
-initTours();
 initTilt();
 
 // cinematic scroll: the section you leave recedes, the next one's blocks rise in out of a blur

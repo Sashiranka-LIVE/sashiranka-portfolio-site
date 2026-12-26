@@ -1,7 +1,7 @@
 // The brain in the hero: the artwork's own strands, alive. They grow out of his hair on arrival, sway, lean away
 // from the pointer, and light runs along them. strands.webp tells the shader where each strand runs:
 // r = distance from his head, g = how freely a spot may move, b = which strand it belongs to.
-import { context, mesh, program } from './gl.js';
+import { context, mesh, phone, program } from './gl.js';
 
 const VERT = 'in vec2 aP; out vec2 vUv; void main(){ vUv = aP; gl_Position = vec4(aP.x * 2.0 - 1.0, 1.0 - aP.y * 2.0, 0.0, 1.0); }';
 const FRAG = `
@@ -40,7 +40,7 @@ export async function mountBrain(canvas, img, { map, still = false } = {}) {
   tex(art, 0, true); tex(flow, 1, false);
   gl.useProgram(prog.p); gl.uniform1i(prog.u.uArt, 0); gl.uniform1i(prog.u.uMap, 1);
   const size = () => {
-    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, 2), w = Math.min(2400, Math.round(r.width * k)), h = Math.round((w * 976) / 1612);
+    const r = canvas.getBoundingClientRect(), k = Math.min(devicePixelRatio || 1, phone() ? 1.5 : 2), w = Math.min(2400, Math.round(r.width * k)), h = Math.round((w * 976) / 1612);
     if (w && (canvas.width !== w || canvas.height !== h)) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
   };
   const ro = new ResizeObserver(size); ro.observe(canvas); size();

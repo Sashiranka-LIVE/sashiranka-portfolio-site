@@ -166,7 +166,7 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 
 /* arriving: pieces rise; a title's full stop answers when its strand delivers */
 .home .rv{transform:translate3d(0,34px,0);filter:none}
-.home .in .rv{transform:none}
+.home .in .rv,.home .rv.in{transform:none}
 .home .lit .end{animation:lit .9s cubic-bezier(.2,.9,.2,1)}
 @keyframes lit{0%{transform:none}35%{transform:scale(1.9);background:var(--blue)}100%{transform:none}}
 #about :is(h1,.actions,.about__intro){animation:in .9s cubic-bezier(.2,.8,.2,1) backwards}

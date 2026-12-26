@@ -1,6 +1,9 @@
 // The little WebGL both layers need.
-export function context(canvas) {
-  return canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: true, powerPreference: 'high-performance' });
+// Phones get no multisampling (the shaders smooth their own edges) and the browser's own GPU choice:
+// that keeps both layers well inside what a phone gives a page before it takes the graphics away.
+export const phone = () => matchMedia('(pointer: coarse)').matches || innerWidth <= 900;
+export function context(canvas, light = phone()) {
+  return canvas.getContext('webgl2', { alpha: true, premultipliedAlpha: true, antialias: !light, powerPreference: light ? 'default' : 'high-performance' });
 }
 export function program(gl, vertex, fragment) {
   const p = gl.createProgram();

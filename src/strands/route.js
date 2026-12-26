@@ -93,7 +93,7 @@ function finer(pts, keep, by = 6) {
 /** Everything to draw: strands [{ pts: [{x, y, nx, ny, s, r, sway}], kin, id }], and the gaps the messengers cross. */
 export function plan(L) {
   const u = L.mobile ? L.W / 700 : L.W / 1440, mid = bend(measure(soften(curve(centre(L), L.mobile ? 6 : 9), L.mobile ? 7 : 14))), strands = [], gaps = [];
-  const n = L.mobile ? 6 : 9, total = mid.at(-1).s;
+  const n = L.mobile ? 5 : 8, total = mid.at(-1).s;
   for (let i = 0; i < n; i++) {
     const a = noise(i) * 6.28, f1 = 0.0026 + 0.0016 * noise(i + 20), f2 = 0.0062 + 0.003 * noise(i + 40), lane = (i / (n - 1) - 0.5) * 1.15, r = (L.mobile ? 7.5 : 11) * u * (0.8 + 0.85 * noise(i + 60));
     const pts = measure(soften(mid.map((p) => {
@@ -111,7 +111,7 @@ export function plan(L) {
     const e = head.at(-1), b = tail[0];
     st.pts = finer(head, (p) => e.s - p.s < 7 * r).map((p) => ({ ...p, r: r * knob(e.s - p.s, r), sway: p.sway * Math.min(1, (e.s - p.s) / (220 * u)) }));
     strands.push({ pts: finer(tail, (p) => p.s - b.s < 7 * r).map((p) => ({ ...p, r: r * knob(p.s - b.s, r), sway: p.sway * Math.min(1, (p.s - b.s) / (220 * u)) })), r, kin: st.kin, id: i + 20 });
-    gaps.push({ from: { x: e.x, y: e.y }, to: { x: b.x, y: b.y }, r: r * 2, s: e.s, to_s: b.s, kin: st.kin, count: 16 });
+    gaps.push({ from: { x: e.x, y: e.y }, to: { x: b.x, y: b.y }, r: r * 2, s: e.s, to_s: b.s, kin: st.kin, count: 10 });
   }
   // the strand to each title
   Object.entries(L.ends).forEach(([name, end], k) => {
@@ -124,7 +124,7 @@ export function plan(L) {
     const line = [...lead.filter((_, i) => i % 5 === 0), { x: b.x, y: b.y, w: 0 }, { x: b.x + dx * 0.24, y: goal.y + (b.y - goal.y) * 0.3 + 4 * u, w: 0 }, { x: b.x + dx * 0.6, y: goal.y + 16 * u, w: 0 }, { x: goal.x, y: goal.y, w: 0 }];
     const s0 = host.pts[Math.max(0, i0 - 26)].s, pts = measure(curve(line, 5), s0), last = pts.at(-1).s;
     strands.push({ pts: finer(pts, (p) => last - p.s < 8 * rr).map((p) => ({ ...p, r: rr * knob(last - p.s, rr, 2.1) * Math.min(1, 0.25 + (p.s - s0) / (110 * u)), sway: 0.6 * Math.min(1, (last - p.s) / (160 * u), (p.s - s0) / (200 * u)) })), kin: [ORANGE, BLUE, ORANGE, BLUE][k], r: rr, id: 40 + k, title: name });
-    gaps.push({ from: goal, to: { x: end.x, y: end.y }, r: rr * 1.7, s: last, kin: [ORANGE, BLUE, ORANGE, BLUE][k], count: L.mobile ? 9 : 12, title: name });
+    gaps.push({ from: goal, to: { x: end.x, y: end.y }, r: rr * 1.7, s: last, kin: [ORANGE, BLUE, ORANGE, BLUE][k], count: L.mobile ? 6 : 9, title: name });
   });
   // how far down the page the front has got, for every distance along the bundle
   let low = -1e9; const reach = mid.map((p) => ({ s: p.s, y: (low = Math.max(low, p.y)) }));

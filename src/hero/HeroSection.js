@@ -1,6 +1,6 @@
 // HeroSection: wires the cinematic background, film controls, colour selector, 3D brand kit and typography.
 import { canRun3D } from '../scene/capable.js';
-import { canPlayVideo, initCinematicBackground } from './CinematicBackground.js';
+import { initCinematicBackground } from './CinematicBackground.js';
 import { initColourSelector, stillFor } from './ColourSelector.js';
 import { playIntro, scrollHandOff } from './HeroTypography.js';
 import { initVideoControls } from './VideoControls.js';
@@ -10,14 +10,15 @@ export function initHero(hero = document.querySelector('#hero')) {
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const mobile = matchMedia('(max-width: 900px)').matches;
 
-  // film: only if the footage exists (build-time check) and the device/connection can afford it
+  // film: background films no longer play (they slowed every page down). The poster stays as a still,
+  // and no video file is ever downloaded.
   const cineEl = hero.querySelector('[data-cine]');
-  const filmReady = hero.dataset.film === 'ready';
-  const cine = initCinematicBackground(cineEl, { autoplay: filmReady && canPlayVideo() });
-  const controls = initVideoControls(hero.querySelector('.film'), cine.video, { beforePlay: cine.load });
-  cine.onFail(() => controls.fail());
-  if (!filmReady) controls.fail();
-  else if (!canPlayVideo()) controls.show(); // opt-in play button on slow data / reduced motion
+  if (cineEl) {
+    const cine = initCinematicBackground(cineEl, { autoplay: false });
+    const film = hero.querySelector('.film');
+    if (film && cine.video) initVideoControls(film, cine.video, { beforePlay: cine.load }).fail();
+    cineEl.classList.add('is-still');
+  }
 
   // colour selector → site accent + 3D materials (pages with a brand kit only)
   const coloursEl = hero.querySelector('.colours');

@@ -17,13 +17,13 @@ export const CATEGORIES = [
 export const categoryName = (id) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
 
 // cat: the main category; also: up to two more filters it shows under.
-// media: { card, loop } for the home card. case: a case study page exists at /projects/<slug>/.
+// media: { card } for the home card (a still: no video plays on the home page). case: a case study page exists at /projects/<slug>/.
 export const WORKS = [
   {
     slug: 'pgf-coach', name: 'PGF Coach', client: 'Power Globe Fitness', kind: 'Gym',
     result: 'Branded workout schedules, sent to every client on WhatsApp in one tap.',
     cat: 'apps', also: ['brand'], platform: 'Android',
-    media: { card: '/projects/pgf-coach/card.webp', loop: '/projects/pgf-coach/card-loop.mp4', alt: 'PGF Coach workout schedule pages for Power Globe Fitness, day 1' },
+    media: { card: '/projects/pgf-coach/card.webp', alt: 'PGF Coach workout schedule pages for Power Globe Fitness, day 1' },
     case: {
       title: 'Workout schedules for Power Globe Fitness, made in minutes.',
       problem: 'Every member’s workout plan was written by hand, in the coach’s notebook.',
@@ -42,7 +42,7 @@ export const WORKS = [
     slug: 'ranapathi-docs', name: 'Ranapathi Docs', client: 'Ranapathi Auto Hybrid', kind: 'Hybrid vehicle workshop',
     result: 'Invoices and service letters made on one phone, shared as branded PDFs.',
     cat: 'systems', also: ['apps'], platform: 'Android',
-    media: { card: '/projects/ranapathi-docs/card.webp', loop: '/projects/ranapathi-docs/card-loop.mp4', alt: 'Ranapathi Docs invoice and service letter on A4 pages' },
+    media: { card: '/projects/ranapathi-docs/card.webp', alt: 'Ranapathi Docs invoice and service letter on A4 pages' },
     case: {
       title: 'Invoices and service letters, made on one phone.',
       problem: 'Every repair ended with paperwork: handwritten bills, missing copies and sums done by hand.',
@@ -61,7 +61,7 @@ export const WORKS = [
     slug: 'travel-with-tivanka', name: 'Travel With Tivanka', client: 'Travel With Tivanka', kind: 'Travel agent, Sri Lanka',
     result: 'Six ways to see the island, surprise celebrations and pages in more languages.',
     cat: 'web', also: [], platform: 'Web', live: 'https://travelwithtivanka.com/',
-    media: { card: '/projects/travel-with-tivanka/card.webp', loop: '/projects/travel-with-tivanka/card-loop.mp4', alt: 'Travel With Tivanka website on a phone' },
+    media: { card: '/projects/travel-with-tivanka/card.webp', alt: 'Travel With Tivanka website on a phone' },
     case: {
       title: 'A website for a Sri Lankan travel agent.',
       problem: 'Tivanka guides visitors around Sri Lanka and wanted a website that shows the island the way guests feel it, in the agency’s own branding.',
@@ -80,7 +80,7 @@ export const WORKS = [
     slug: 'lavindry', name: 'LaVindry', client: 'Nails by LaVindry', kind: 'Nail studio, Dunagaha',
     result: 'Snap a finished set and get a branded poster. Invoices go out on WhatsApp.',
     cat: 'systems', also: ['brand'], platform: 'Web app on iPhone',
-    media: { card: '/projects/lavindry/card.webp', loop: '/projects/lavindry/card-loop.mp4', alt: 'LaVindry poster of a new nail set' },
+    media: { card: '/projects/lavindry/card.webp', alt: 'LaVindry poster of a new nail set' },
     case: {
       title: 'A poster and invoice app for a nail studio.',
       problem: 'Nails by LaVindry finishes new sets every day, with no time left to turn them into posts.',
@@ -93,25 +93,6 @@ export const WORKS = [
       stack: ['Web app', 'iPhone', 'Cloudflare'],
       result: null, timeline: null, quote: null,
       video: { land: '/projects/lavindry/promo-1280x720.mp4', poster: '/projects/lavindry/poster.webp' },
-    },
-  },
-  {
-    slug: 'night-kade-pos', name: 'Night කඩේ POS', client: 'Dunagaha Night කඩේ', kind: 'Night food shop, Divulapitiya',
-    result: 'One tap per dish, a printed bill in Sinhala, and tonight’s profit before closing.',
-    cat: 'systems', also: ['apps'], platform: 'Android',
-    media: { card: '/projects/night-kade-pos/card.webp', loop: '/projects/night-kade-pos/card-loop.mp4', alt: 'Night කඩේ POS app taking an order for a table' },
-    case: {
-      title: 'An Android POS app for a night food shop.',
-      problem: 'Bills were written by hand, and the profit for the night was a guess.',
-      solution: 'A POS app on one Android phone kept at the shop. It takes orders table by table, prints a real bill in Sinhala on a 58 mm Bluetooth printer, and works offline: no server and no signal needed, everything stays on the shop phone.',
-      features: [
-        ['One tap, one dish', 'Tap a dish, half or full, and it goes on the table’s bill. Take cash or QR, and the change to hand back is shown.'],
-        ['A real bill in Sinhala', 'Printed on a 58 mm Bluetooth printer, with no internet needed. Every bill is kept on the phone.'],
-        ['Profit, before closing', 'Tonight’s profit so far and a monthly profit report, ready to send on WhatsApp or print.'],
-      ],
-      stack: ['Kotlin', 'Jetpack Compose', 'Room', 'ESC/POS printing'],
-      result: null, timeline: null, quote: null,
-      video: { land: '/projects/night-kade-pos/promo-1280x720.mp4', poster: '/projects/night-kade-pos/poster.webp' },
     },
   },
   {
@@ -136,7 +117,7 @@ export const WORKS = [
     slug: 'overdue', name: 'Project Overdue', client: 'Pharmacies, grocers and hardware shops', kind: 'Shops',
     result: 'A mobile app for shops to track overdue customer payments.',
     cat: 'apps', also: ['systems'], platform: 'Mobile', concept: true,
-    media: { card: '/projects/overdue/card.webp', loop: '/projects/overdue/card-loop.mp4', alt: 'Project Overdue app showing LKR 78,430 overdue', word: 'Overdue' },
+    media: { card: '/projects/overdue/card.webp', alt: 'Project Overdue app showing LKR 78,430 overdue', word: 'Overdue' },
     case: {
       title: 'A payment tracker app concept for shops.',
       problem: 'Pharmacies, grocers and hardware shops give customers credit, and it is hard to keep track of who owes what.',

@@ -43,7 +43,17 @@ describe('initReveal', () => {
     expect(document.querySelector('#about .rv')).toBeNull();
     const work = [...document.querySelectorAll('#work .rv')];
     expect(work.length).toBeGreaterThan(2);
-    expect(work.map((el) => el.style.getPropertyValue('--i'))).toEqual(work.map((_, i) => String(i)));
+    expect(work.map((el) => el.style.getPropertyValue('--i'))).toEqual(work.map((_, i) => String(Math.min(i, 4))));
+  });
+  test('watches every piece on its own, so a section taller than the screen still shows all its cards', () => {
+    loadPage();
+    const seen = [];
+    globalThis.IntersectionObserver = class { observe(el) { seen.push(el); } unobserve() {} };
+    initReveal(document, { motion: true });
+    const cards = [...document.querySelectorAll('#work .case')];
+    expect(cards.length).toBeGreaterThan(4);
+    for (const c of cards) expect(seen).toContain(c);
+    expect(seen.some((el) => el.tagName === 'SECTION')).toBe(false);
   });
   test('does nothing with reduced motion (content stays visible)', () => {
     loadPage();
@@ -61,7 +71,7 @@ describe('service pages get the same cinematic scroll', () => {
     expect(all.length).toBeGreaterThan(5);
     for (const el of all) if (!el.closest('#hero')) expect(el.classList.contains('rv')).toBe(true);
     const more = [...document.querySelectorAll('#more .rv')];
-    expect(more.map((el) => el.style.getPropertyValue('--i'))).toEqual(more.map((_, i) => String(i)));
+    expect(more.map((el) => el.style.getPropertyValue('--i'))).toEqual(more.map((_, i) => String(Math.min(i, 4))));
   });
   test('main.js wires the recede and the reveal', async () => {
     const { readFileSync } = await import('node:fs');

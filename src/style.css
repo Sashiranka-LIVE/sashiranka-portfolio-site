@@ -29,7 +29,7 @@ html.lenis{scroll-behavior:auto}
   background:linear-gradient(90deg,rgba(255,206,150,0),rgba(255,206,150,.09) 40%,rgba(255,214,160,.13) 55%,rgba(255,206,150,0));filter:blur(18px)}
 .cine__shaft--2{left:64%;width:12%;opacity:.7}
 .cine__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.2s ease}
-.cine.is-playing .cine__video{opacity:1}
+.cine.is-playing .cine__video,.cine.is-still .cine__video{opacity:1}
 /* warm near-black gradient over the left for type, plus top and bottom vignettes */
 .cine__grade{position:absolute;inset:0;
   background:

@@ -34,10 +34,12 @@ describe('initTour', () => {
     initTour(root, { autoplay });
   };
 
-  test('no controls of any kind: no buttons, slider, timeline or native controls', () => {
+  test('the visitor plays it: native controls, and no page wires it to play by itself', async () => {
     setup(true);
     expect(root.querySelectorAll('button, input')).toHaveLength(0);
-    expect(v.hasAttribute('controls')).toBe(false);
+    expect(v.hasAttribute('controls')).toBe(true);
+    const { readFileSync } = await import('node:fs');
+    for (const f of ['src/main.js', 'src/home.js', 'src/case.js']) expect(readFileSync(f, 'utf8')).not.toMatch(/initTours?\(/);
     expect(v.hasAttribute('loop')).toBe(true);
   });
   test('plays muted when scrolled into view and pauses when it leaves', () => {

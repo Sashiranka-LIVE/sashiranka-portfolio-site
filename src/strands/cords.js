@@ -1,10 +1,12 @@
 // The strands that leave the brain and run down the page behind the content, drawn like the artwork's:
 // cords of fine engraved threads in ultramarine, orange and bone. Messengers (the dots) cross the gaps.
 // The canvas is a little taller than the screen and is moved with the page, so strands stay fixed to the titles.
-import { context, mesh, program } from './gl.js';
+import { context, mesh, phone, program } from './gl.js';
 import { ART, frontAt, plan } from './route.js';
 
-const OVER = 160; // px of canvas above and below the screen
+// px of canvas above and below the screen. Phones get more: a fling can carry the page further than that
+// between two frames, and the strands must not run out at the edges.
+const over = () => (phone() ? 300 : 160);
 const COLOURS = 'const vec3 KIN[3] = vec3[3](vec3(0.035, 0.165, 0.93), vec3(1.0, 0.36, 0.03), vec3(0.875, 0.84, 0.775));';
 const NOISE = `
 float h1(float n){ return fract(sin(n * 91.345) * 47453.5453); }
@@ -87,7 +89,7 @@ export function mountCords(holder, { main, figure, still = false, isMobile = () 
   holder.append(canvas);
   const cord = program(gl, NOISE + CORD_V, NOISE + CORD_F), dot = program(gl, NOISE + DOT_V, DOT_F);
   const CORD = [['aP', 2], ['aN', 2], ['aK', 4], ['aS', 4]], DOT = [['aWay', 4], ['aK', 4], ['aC', 1]];
-  let P = null, cords = null, runs = [], dots = null, W = 0, H = 0, ratio = 1, front = still ? 1e9 : 0, key = '';
+  let P = null, cords = null, runs = [], dots = null, W = 0, H = 0, OVER = over(), ratio = 1, front = still ? 1e9 : 0, key = '';
   const arrived = new Set(), aim = { x: -999, y: -999, z: 0 }, at = { ...aim };
 
   const layout = () => {
@@ -101,15 +103,20 @@ export function mountCords(holder, { main, figure, still = false, isMobile = () 
     let seed = 1; const big = mobile ? 1.15 : 1;
     for (const g of P.gaps) for (let i = 0; i < g.count; i++) { seed++; const z = (g.title ? 4.2 : 6) + (seed * 7919 % 100) / 100 * (g.title ? 4.5 : 8); d.push(g.from.x, g.from.y, g.to.x, g.to.y, seed, g.r, g.s, z * (mobile ? 0.85 : P.unit) * big, g.kin); }
     cords = mesh(gl, cord, CORD, new Float32Array(v)); dots = mesh(gl, dot, DOT, new Float32Array(d));
-    W = L.W; H = innerHeight + 2 * OVER; ratio = Math.min(devicePixelRatio || 1, mobile ? 2 : 1.75);
+    // The canvas is sized for the tallest the screen has been. On phones the screen grows and shrinks as the address
+    // bar slides away while scrolling; sizing the canvas again each time cleared it and churned the graphics memory
+    // until some browsers took WebGL away mid-scroll, which is what stopped the strands.
+    if (L.W !== W) H = 0; OVER = over(); W = L.W; H = Math.max(H, tall() + 2 * OVER); ratio = Math.min(devicePixelRatio || 1, phone() ? 1.5 : 1.75);
     canvas.width = Math.round(W * ratio); canvas.height = Math.round(H * ratio); canvas.style.height = `${H}px`;
     gl.viewport(0, 0, canvas.width, canvas.height); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
   };
-  const check = () => { const k = `${main.clientWidth}x${main.offsetHeight}x${innerHeight}x${devicePixelRatio}`; if (k !== key) { key = k; layout(); } };
+  const tall = () => Math.max(innerHeight, document.documentElement.clientHeight);
+  const sig = () => `${main.clientWidth}x${main.offsetHeight}x${devicePixelRatio}`; // not the screen's height: see layout()
+  const check = () => { const k = sig(); if (k !== key || tall() + 2 * OVER > H) { key = k; layout(); } };
   const ro = new ResizeObserver(() => { key = ''; }); ro.observe(main);
   const move = (e) => { if (e.pointerType !== 'touch') { aim.x = e.clientX; aim.y = e.clientY; aim.z = 1; } };
   if (!still) addEventListener('pointermove', move, { passive: true });
-  layout(); key = `${main.clientWidth}x${main.offsetHeight}x${innerHeight}x${devicePixelRatio}`;
+  layout(); key = sig();
 
   return {
     canvas, get plan() { return P; }, get front() { return front; },
