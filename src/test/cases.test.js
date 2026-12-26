@@ -113,9 +113,9 @@ describe.each(CASE_PAGES)('case study: %s', (slug) => {
     expect($$('.cs__feats li')).toHaveLength(3);
     expect($$('.cs__stack li').length).toBeGreaterThan(0);
     const srcs = $$('.cs__film source').map((s) => s.getAttribute('src'));
-    expect(srcs.length).toBeGreaterThan(0);
+    expect(srcs).toHaveLength(1); // landscape only, on every screen
+    expect(srcs[0]).toMatch(/1280x720\.mp4$/);
     for (const s of srcs) expect(existsSync(file(s)), s).toBe(true);
-    if (srcs.length === 2) expect($('.cs__film source').getAttribute('media')).toBe('(max-width: 700px)');
     expect($('.cs-cta [data-contact]')).not.toBeNull();
     expect($('.cs__next').getAttribute('href')).toMatch(/^\/projects\/[\w-]+\/$/);
     expect($('.cs__next').getAttribute('href')).not.toBe(`/projects/${slug}/`);

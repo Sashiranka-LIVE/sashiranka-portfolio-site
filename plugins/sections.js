@@ -149,8 +149,7 @@ export function caseBody(slug, { preview, brand }) {
       <dl class="cs__facts">${factRows}</dl>
       <div class="cs__actions">${live}<a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${ARR}</a></div>
       <figure class="cs__film">
-        <video class="${c.video.vert ? '' : 'wide'}" controls playsinline preload="metadata" poster="${c.video.poster}" width="1280" height="720">
-          ${c.video.vert ? `<source src="${c.video.vert}" type="video/mp4" media="(max-width: 700px)" />` : ''}
+        <video controls playsinline preload="metadata" poster="${c.video.poster}" width="1280" height="720">
           <source src="${c.video.land}" type="video/mp4" />
         </video>
         <figcaption>${esc(w.name)} promo video, with sound</figcaption>

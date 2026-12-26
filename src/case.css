@@ -40,7 +40,7 @@
   .cs__facts{margin-top:22px}.cs__facts div{padding:10px 0}
   .cs__actions{gap:10px;margin-top:22px}
   .cs__film{margin-top:30px}
-  .cs__film video{aspect-ratio:9/16;max-height:80svh;border-radius:14px;margin-inline:auto;width:auto;max-width:100%}
+  .cs__film video{border-radius:14px}
   .cs-sec{padding:50px 0}
   .cs__cols{grid-template-columns:1fr;gap:18px;margin-top:22px}
   .cs__feats{grid-template-columns:1fr;gap:12px;margin-top:24px}.cs__feats li{padding:20px;border-radius:14px;gap:10px}
@@ -53,4 +53,3 @@
 .page-case .cases{margin-top:3vw}
 @media(max-width:900px){.cs-hero--svc{max-width:none}}
 .page-case h2{white-space:normal;text-wrap:balance!important}
-.cs__film video.wide{aspect-ratio:16/9!important;width:100%!important;max-height:none!important}

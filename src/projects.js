@@ -35,7 +35,7 @@ export const WORKS = [
       ],
       stack: ['Android', 'PDF', 'WhatsApp sharing'],
       result: null, timeline: null, quote: null,
-      video: { land: '/projects/pgf-coach/promo-1280x720.mp4', vert: '/projects/pgf-coach/promo-720x1280.mp4', poster: '/projects/pgf-coach/poster.webp' },
+      video: { land: '/projects/pgf-coach/promo-1280x720.mp4', poster: '/projects/pgf-coach/poster.webp' },
     },
   },
   {
@@ -54,7 +54,7 @@ export const WORKS = [
       ],
       stack: ['Android', 'A4 PDF', 'WhatsApp and email sharing'],
       result: null, timeline: null, quote: null,
-      video: { land: '/projects/ranapathi-docs/promo-1280x720.mp4', vert: '/projects/ranapathi-docs/promo-720x1280.mp4', poster: '/projects/ranapathi-docs/poster.webp' },
+      video: { land: '/projects/ranapathi-docs/promo-1280x720.mp4', poster: '/projects/ranapathi-docs/poster.webp' },
     },
   },
   {
@@ -73,7 +73,7 @@ export const WORKS = [
       ],
       stack: ['Web', 'Custom domain'],
       result: null, timeline: null, quote: null,
-      video: { land: '/projects/travel-with-tivanka/promo-1280x720.mp4', vert: '/projects/travel-with-tivanka/promo-720x1280.mp4', poster: '/projects/travel-with-tivanka/poster.webp' },
+      video: { land: '/projects/travel-with-tivanka/promo-1280x720.mp4', poster: '/projects/travel-with-tivanka/poster.webp' },
     },
   },
   {
@@ -92,7 +92,7 @@ export const WORKS = [
       ],
       stack: ['Web app', 'iPhone', 'Cloudflare'],
       result: null, timeline: null, quote: null,
-      video: { land: '/projects/lavindry/promo-1280x720.mp4', vert: '/projects/lavindry/promo-720x1280.mp4', poster: '/projects/lavindry/poster.webp' },
+      video: { land: '/projects/lavindry/promo-1280x720.mp4', poster: '/projects/lavindry/poster.webp' },
     },
   },
   {
