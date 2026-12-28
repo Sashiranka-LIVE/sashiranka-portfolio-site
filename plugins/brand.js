@@ -125,6 +125,8 @@ export function renderPage(html, { brand, root = process.cwd(), preview = false 
     'work:filters': () => workFilters(),
     'work:cards': () => workIcons(),
     'work:systems': () => workCards((w) => w.cat === 'systems' || w.also.includes('systems')),
+    'work:apps': () => workCards((w) => w.cat === 'apps' || w.also.includes('apps')),
+    'work:brand': () => workCards((w) => w.cat === 'brand' || w.also.includes('brand')),
     trust: () => trustStrip({ preview }),
     testimonials: () => testimonials({ preview }),
     process: () => processSteps({ preview }),

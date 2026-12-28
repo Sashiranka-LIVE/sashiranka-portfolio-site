@@ -2,7 +2,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, test } from 'vitest';
 import { WORKS } from '../projects.js';
-import { CASE_PAGES, loadPage } from './page.js';
+import { CASE_PAGES, loadPage, SERVICE_PAGES } from './page.js';
 
 describe('no video plays by itself', () => {
   test('the home page has no video at all', () => {
@@ -17,10 +17,13 @@ describe('no video plays by itself', () => {
       expect(v.hasAttribute('autoplay')).toBe(false);
     }
   });
-  test('service page films never get their sources: the hero never loads them', () => {
-    const src = readFileSync('src/hero/HeroSection.js', 'utf8');
-    expect(src).toMatch(/autoplay: false/);
-    expect(src).not.toMatch(/canPlayVideo\(\)/);
+  test('service pages have no background film; the only video is the Nestora tour, which waits for a tap', () => {
+    for (const p of SERVICE_PAGES) {
+      loadPage(`services/${p}/index.html`);
+      const v = [...document.querySelectorAll('video')];
+      expect(v).toHaveLength(p === 'websites' ? 1 : 0);
+      for (const x of v) { expect(x.hasAttribute('controls')).toBe(true); expect(x.getAttribute('preload')).toBe('none'); }
+    }
   });
   test('no card asks for a loop', () => {
     for (const w of WORKS) expect(w.media.loop).toBeUndefined();

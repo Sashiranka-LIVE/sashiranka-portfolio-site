@@ -61,22 +61,3 @@ describe('initReveal', () => {
     expect(document.querySelector('.rv')).toBeNull();
   });
 });
-
-describe('service pages get the same cinematic scroll', () => {
-  test('initReveal with the service pieces tags every [data-reveal] block, numbered per section', () => {
-    loadPage('services/websites/index.html');
-    globalThis.IntersectionObserver = class { observe() {} unobserve() {} };
-    initReveal(document, { motion: true, pieces: '[data-reveal]' });
-    const all = document.querySelectorAll('[data-reveal]');
-    expect(all.length).toBeGreaterThan(5);
-    for (const el of all) if (!el.closest('#hero')) expect(el.classList.contains('rv')).toBe(true);
-    const more = [...document.querySelectorAll('#more .rv')];
-    expect(more.map((el) => el.style.getPropertyValue('--i'))).toEqual(more.map((_, i) => String(Math.min(i, 4))));
-  });
-  test('main.js wires the recede and the reveal', async () => {
-    const { readFileSync } = await import('node:fs');
-    const src = readFileSync('src/main.js', 'utf8');
-    expect(src).toMatch(/initRecede\(\)/);
-    expect(src).toMatch(/initReveal\(document, \{ pieces: '\[data-reveal\]' \}\)/);
-  });
-});

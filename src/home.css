@@ -1,9 +1,8 @@
 /* The home page, after the artwork: warm paper, black ink, ultramarine, orange and bone.
    The portrait's strands leave the hero and run down behind every section (src/strands). */
-@import '@fontsource-variable/inter-tight/index.css';
 :root{
   --ink:#0b0b0c;--paper:#fbf4e2;--red:#ff5a08;--blue:#0a2bee;--bone:#e3d9c4;--rule:#0b0b0c2e;
-  --g:3.72vw;--nav:5.6vw;--f-text:'Inter Tight Variable','Inter Tight',Arial,sans-serif;--f-title:var(--f-text);
+  --g:3.72vw;--nav:5.6vw;
 }
 html{background:var(--paper);color:var(--ink);font-size:16px;font-weight:450}
 :focus-visible{outline-color:var(--blue)}

@@ -1,15 +1,13 @@
 /* Shared by every page: the design system from Sashiranka-Portfolio.html */
-@import '@fontsource-variable/archivo/wdth.css';
-@import '@fontsource-variable/jetbrains-mono/index.css';
-@import '@fontsource/poppins/latin-600.css';
-@import '@fontsource/poppins/latin-700.css';
+@import '@fontsource-variable/inter/opsz.css';
 
 :root{
   --ink:#0c0c0b;--paper:#f6f3ec;--red:#ff4226;
   --g:3.55vw;--nav:5.2vw;--rule:#ffffffa1;--heading:3.4vw;--eyebrow:clamp(10px,.75vw,15px);
-  --f-text:'Archivo Variable',Archivo,Arial,sans-serif;
-  --f-title:'Poppins','Archivo Variable',Arial,sans-serif;
-  --f-mono:'JetBrains Mono Variable','JetBrains Mono',ui-monospace,monospace;
+  /* SF Pro, from the device itself on iPhone, iPad and Mac. Apple's licence doesn't let a website send the font file,
+     so everyone else gets Inter, its closest match. One family for everything, labels and numbers included. */
+  --f-text:-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text','SF Pro','Inter Variable',Inter,Arial,sans-serif;
+  --f-title:var(--f-text);--f-mono:var(--f-text);
 }
 *,*::before,*::after{box-sizing:border-box}
 html{scroll-behavior:smooth;background:var(--ink);color:var(--paper);font:450 15px/1.35 var(--f-text);-webkit-font-smoothing:antialiased}

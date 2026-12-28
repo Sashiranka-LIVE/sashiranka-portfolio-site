@@ -1,8 +1,8 @@
 <!doctype html>
 <!-- Renders the brand-kit scene once for the static fallback image (public/hero/brand-kit-<colour>.webp).
      Run `npm run dev`, then `npm run still` (tools/still.mjs drives this page in headless Chrome). -->
-<html><head><meta charset="utf-8" /><link rel="stylesheet" href="/src/base.css" /><link rel="stylesheet" href="/src/style.css" />
-<style>html,body{background:transparent!important}.kit{position:relative;width:1200px;height:1000px;margin:0}</style></head>
+<html><head><meta charset="utf-8" /><link rel="stylesheet" href="/src/base.css" /><link rel="stylesheet" href="/src/home.css" />
+<style>html,body{background:transparent!important}.kit{position:relative;display:block;width:1200px;height:1000px;margin:0}.kit__canvas{position:absolute;inset:0}</style></head>
 <body>
 <figure class="kit" data-kit><div class="kit__canvas" data-kit-canvas></div></figure>
 <script type="module">

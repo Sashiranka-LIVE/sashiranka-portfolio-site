@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Overdue and mobile apps · Sashiranka D. Fernando</title>
   <meta name="description" content="Overdue is a mobile app for pharmacies, groceries and hardware stores to track and manage overdue customer payments from a smartphone." />
-  <meta name="theme-color" content="#0C0C0B" />
+  <meta name="theme-color" content="#FBF4E2" />
   <link rel="canonical" href="https://sashiranka.me/services/apps/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -21,96 +21,55 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://sashiranka.me/og.png" />
   <link rel="stylesheet" href="/src/base.css" />
-  <link rel="stylesheet" href="/src/style.css" />
-  <script>
-    document.documentElement.classList.add('js');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
-  </script>
+  <link rel="stylesheet" href="/src/home.css" />
+  <link rel="stylesheet" href="/src/case.css" />
+  <script>document.documentElement.classList.add('js');</script>
 </head>
-<body class="page-svc page-apps" data-nav="services">
+<body class="home page-case page-svc page-apps" data-nav="services">
 
   <!-- include:header -->
 
   <main id="main">
-    <section class="hero hero--svc" id="hero" aria-labelledby="hero-title" data-film="%FILM:shop-loop.state%">
-      <!-- CinematicBackground: public/video/shop-loop.{webm,mp4} (Pexels, see README → "Footage") -->
-      <div class="cine" data-cine data-hero-bg aria-hidden="true">
-        <div class="cine__backdrop"><i class="cine__shaft"></i><i class="cine__shaft cine__shaft--2"></i></div>
-        <video class="cine__video" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" %FILM:shop-loop.poster%>
-          <source data-src="/video/shop-loop.webm" type="video/webm" />
-          <source data-src="/video/shop-loop.mp4" type="video/mp4" />
-        </video>
-        <div class="cine__grade"></div>
-        <div class="cine__grain"></div>
-      </div>
-
-      <div class="hero__inner">
-        <div class="hero__copy" data-hero-copy>
-          <p class="eyebrow mono" data-intro="eyebrow"><a href="/#services">Services</a> · 02 · Mobile apps</p>
-          <h1 class="hero__title" id="hero-title">
-            <span class="mask"><span class="mask__in">Overdue</span></span>
-            <span class="mask"><em class="mask__in">in your <span class="nw">pocket<span class="stop">.</span></span></em></span>
-          </h1>
-          <p class="hero__lede" data-intro="copy">An app for pharmacies, groceries and hardware stores to track and manage overdue customer payments, right from a smartphone.</p>
-          <div class="ctas" data-intro="copy">
-            <a class="cta" data-contact="Free consultation — Mobile apps" href="mailto:%BRAND.email%?subject=Free%20consultation%20%E2%80%94%20Mobile%20apps">Book a free consultation <svg aria-hidden="true"><use href="#arr"/></svg></a>
-            <a class="line-link" href="#more">See more <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-          </div>
-        </div>
-        <figure class="mock mock--apps" data-mock data-intro="visual">
-          <div class="mock__phone" aria-hidden="true">
-            <div class="mock__screen">
-              <p class="app__top"><b>Overdue</b><i></i></p>
-              <div class="app__sum"><span>Total overdue</span><b>LKR ••,•••</b></div>
-              <ul class="app__list">
-                <li><i style="--h:12"></i><span><b>Customer A</b><small>Pharmacy · 21 days</small></span><em>Remind</em></li>
-                <li><i style="--h:200"></i><span><b>Customer B</b><small>Grocery · 9 days</small></span><em>Remind</em></li>
-                <li><i style="--h:40"></i><span><b>Customer C</b><small>Hardware · 4 days</small></span><em>Paid</em></li>
-                <li><i style="--h:300"></i><span><b>Customer D</b><small>Grocery · 2 days</small></span><em>Remind</em></li>
-              </ul>
-              <span class="app__fab">+</span>
-            </div>
-          </div>
-          <figcaption class="mock__label mono">Illustration · not the final app screens</figcaption>
-          <figcaption class="sr">A phone showing the Overdue app: a list of customers with overdue payments.</figcaption>
-        </figure>
-      </div>
-
-      <div class="hero__bar">
-        <div class="film mono" data-intro="controls" hidden>
-          <button class="film__toggle" type="button" aria-label="Pause background film"><i aria-hidden="true"></i></button>
-          <span class="film__time"><b class="film__now">00:00</b><span aria-hidden="true"> / </span><span class="sr"> of </span><span class="film__total">--:--</span></span>
-          <span class="film__bar" aria-hidden="true"><i class="film__progress"></i></span>
-        </div>
+    <section class="cs-hero cs-hero--svc svc-hero svc-hero--apps" id="top" aria-labelledby="cs-title">
+      <img class="svc-hero__shape" src="/home/shapes/apps.webp" alt="" width="332" height="560" fetchpriority="high" decoding="async" />
+      <p class="cs__eyebrow"><a href="/#services">All services</a></p>
+      <h1 id="cs-title">Mobile apps<span class="end">.</span></h1>
+      <p class="cs__lede">Android apps made for the way a shop, gym or workshop runs, from the phone your team already carries.</p>
+      <div class="cs__actions">
+        <a class="pill pill--solid" href="mailto:%BRAND.email%?subject=Free%20consultation%20%E2%80%94%20Mobile%20apps" data-contact="Free consultation — Mobile apps">Book a free consultation</a>
+        <a class="pill" href="#projects">See the apps <svg aria-hidden="true"><use href="#nib"/></svg></a>
       </div>
     </section>
 
-    <section class="sec paper" id="more" aria-labelledby="more-title">
-      <header class="sec__head" data-reveal>
-        <p class="folio mono"><span>01</span><span>The app</span></p>
-        <h2 id="more-title">Credit, under control.</h2>
-      </header>
-      <ul class="feats">
-        <li class="feat" data-reveal><h3>Made for real shops</h3><p>Built for pharmacies, groceries and hardware stores that give customers credit.</p></li>
-        <li class="feat" data-reveal><h3>Who owes what</h3><p>See every overdue payment in one place instead of a notebook.</p></li>
-        <li class="feat" data-reveal><h3>On your phone</h3><p>Track and manage it all from the smartphone you already carry.</p></li>
+    <section class="cs-sec" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">Made for real work<span class="end">.</span></h2>
+      <ul class="cs__feats">
+        <li><h3>Made for one job</h3><p>The screens follow the steps you already take, so your team can start using it right away.</p></li>
+        <li><h3>Your brand on every page</h3><p>Schedules, invoices and letters come out with your logo and colours.</p></li>
+        <li><h3>Sent in one tap</h3><p>Share a finished PDF on WhatsApp or email, straight from the phone.</p></li>
       </ul>
     </section>
-    <section class="sec" id="screens" aria-labelledby="screens-title">
-      <header class="sec__head" data-reveal>
-        <p class="folio mono"><span>02</span><span>Screens</span></p>
-        <h2 id="screens-title">Inside Overdue.</h2>
-      </header>
-      <div class="gallery gallery--overdue">
-        <!-- gallery:overdue -->
+
+    <section class="cs-sec" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Apps I have built<span class="end">.</span></h2>
+      <div class="cases" data-cases>
+        <!-- work:apps -->
       </div>
     </section>
 
+    <section class="cs-cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Have an app in mind?</h2>
+      <div class="cs__actions">
+        <a class="pill pill--solid" href="mailto:%BRAND.email%?subject=Quote%20%E2%80%94%20Mobile%20apps" data-contact="Quote — Mobile apps">Get a quote <svg aria-hidden="true"><use href="#nib"/></svg></a>
+        <!-- whatsapp -->
+      </div>
+      <a class="cs__next" href="/services/systems/"><span>Next service</span><b>Business systems</b> <svg aria-hidden="true"><use href="#nib"/></svg></a>
+    </section>
   </main>
 
   <!-- include:contact -->
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/case.js"></script>
   <!-- Cloudflare Web Analytics (cookieless visitor stats) -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8ff7fc2e9f5e4881bfa5cd6faf012e49"}'></script>
 </body>

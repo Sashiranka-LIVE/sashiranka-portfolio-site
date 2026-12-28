@@ -12,9 +12,9 @@ import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 
 const PAPER = '#EFE8DC', CREAM = '#E7DDCB', LINEN = '#D9CFBF', INK = '#1A1815';
-const SERIF = '"Archivo Variable", Archivo, system-ui, sans-serif';
-const SANS = '"Archivo Variable", Archivo, system-ui, sans-serif';
-const MONO = '"JetBrains Mono Variable", "JetBrains Mono", ui-monospace, monospace';
+const SERIF = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, sans-serif';
+const SANS = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, sans-serif';
+const MONO = '-apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter Variable", Inter, sans-serif';
 const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const damp = (a, b, k, dt) => MathUtils.lerp(a, b, 1 - Math.exp(-k * dt));
 

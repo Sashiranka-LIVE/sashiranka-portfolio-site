@@ -197,6 +197,23 @@ export function initSoftButtons(doc = document, { hold = 150 } = {}) {
   });
 }
 
+/** The name on the home page meets the portrait exactly, whichever font the device has: SF Pro, Inter or a fallback. */
+export function fitName(doc = document) {
+  const h1 = doc.querySelector('#about h1'), hero = doc.getElementById('about');
+  if (!h1 || !hero) return;
+  const fit = () => {
+    h1.style.fontSize = '';
+    const range = doc.createRange(); range.selectNodeContents(h1.firstChild);
+    const now = range.getBoundingClientRect().width, left = h1.getBoundingClientRect().left;
+    if (!now) return;
+    const size = parseFloat(getComputedStyle(h1).fontSize);
+    // desktop: up to the same point on the artwork; phones: the page's own margins
+    const goal = innerWidth > 900 ? doc.querySelector('.figure').getBoundingClientRect().left + hero.offsetHeight * 0.6476 - left : innerWidth * 0.89;
+    h1.style.fontSize = `${(size * goal) / now}px`;
+  };
+  fit(); doc.fonts?.ready.then(fit); addEventListener('resize', fit);
+}
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /**

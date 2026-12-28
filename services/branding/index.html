@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Branding &amp; brand kits · Sashiranka D. Fernando</title>
   <meta name="description" content="Complete brand kits for any kind of business: colour palette, logo, banners, social media and document assets, delivered as one consistent identity." />
-  <meta name="theme-color" content="#0C0C0B" />
+  <meta name="theme-color" content="#FBF4E2" />
   <link rel="canonical" href="https://sashiranka.me/services/branding/" />
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
@@ -21,97 +21,75 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:image" content="https://sashiranka.me/og.png" />
   <link rel="stylesheet" href="/src/base.css" />
-  <link rel="stylesheet" href="/src/style.css" />
-  <script>
-    document.documentElement.classList.add('js');
-    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('intro');
-  </script>
+  <link rel="stylesheet" href="/src/home.css" />
+  <link rel="stylesheet" href="/src/case.css" />
+  <script>document.documentElement.classList.add('js');</script>
 </head>
-<body class="page-svc page-branding" data-nav="services">
+<body class="home page-case page-svc page-branding" data-nav="services">
 
   <!-- include:header -->
 
   <main id="main">
-    <section class="hero hero--svc" id="hero" aria-labelledby="hero-title" data-film="%FILM:studio-loop.state%">
-      <!-- CinematicBackground: public/video/studio-loop.{webm,mp4} (Pexels, see README → "Footage") -->
-      <div class="cine" data-cine data-hero-bg aria-hidden="true">
-        <div class="cine__backdrop"><i class="cine__shaft"></i><i class="cine__shaft cine__shaft--2"></i></div>
-        <video class="cine__video" muted loop playsinline preload="none" disablepictureinpicture disableremoteplayback tabindex="-1" %FILM:studio-loop.poster%>
-          <source data-src="/video/studio-loop.webm" type="video/webm" />
-          <source data-src="/video/studio-loop.mp4" type="video/mp4" />
-        </video>
-        <div class="cine__grade"></div>
-        <div class="cine__grain"></div>
-      </div>
-
-      <div class="hero__inner">
-        <div class="hero__copy" data-hero-copy>
-          <p class="eyebrow mono" data-intro="eyebrow"><a href="/#services">Services</a> · 04 · Branding &amp; brand kits</p>
-          <h1 class="hero__title" id="hero-title">
-            <span class="mask"><span class="mask__in">Branding</span></span>
-            <span class="mask"><em class="mask__in">in <span class="nw">digital<span class="stop">.</span></span></em></span>
-          </h1>
-          <p class="hero__lede" data-intro="copy">Unique, eye-catching artwork that builds your brand and helps your business grow, delivered as one complete kit.</p>
-          <div class="ctas" data-intro="copy">
-            <a class="cta" data-contact="Free consultation — Branding &amp; brand kits" href="mailto:%BRAND.email%?subject=Free%20consultation%20%E2%80%94%20Branding%20%26%20brand%20kits">Book a free consultation <svg aria-hidden="true"><use href="#arr"/></svg></a>
-            <a class="line-link" href="#more">See more <svg aria-hidden="true" class="down"><use href="#right"/></svg></a>
-          </div>
-        </div>
-        <!-- BrandKitScene: three.js on capable devices; the still is the fallback. -->
-        <figure class="kit" data-kit>
-          <img class="kit__still" src="/hero/brand-kit-ember.webp" alt="" width="1200" height="1000" decoding="async" fetchpriority="low" />
-          <div class="kit__canvas" data-kit-canvas></div>
-          <figcaption class="sr">A brand identity kit: a linen brand book with an embossed symbol, letterpress business cards, stationery and a phone showing a matching website.</figcaption>
-        </figure>
-      </div>
-
-      <div class="hero__bar">
-        <div class="film mono" data-intro="controls" hidden>
-          <button class="film__toggle" type="button" aria-label="Pause background film"><i aria-hidden="true"></i></button>
-          <span class="film__time"><b class="film__now">00:00</b><span aria-hidden="true"> / </span><span class="sr"> of </span><span class="film__total">--:--</span></span>
-          <span class="film__bar" aria-hidden="true"><i class="film__progress"></i></span>
-        </div>
-        <div class="colours" role="group" aria-labelledby="colours-label" data-intro="controls">
-          <span class="colours__label mono" id="colours-label">Try a colour</span>
-          <span class="colours__row">
-            <button type="button" class="swatch" data-accent="#E83C24" aria-pressed="true" aria-label="Ember" style="--sw:#E83C24"></button>
-            <button type="button" class="swatch" data-accent="#087F8C" aria-pressed="false" aria-label="Lagoon" style="--sw:#087F8C"></button>
-            <button type="button" class="swatch" data-accent="#F2A900" aria-pressed="false" aria-label="Saffron" style="--sw:#F2A900"></button>
-            <button type="button" class="swatch" data-accent="#34724B" aria-pressed="false" aria-label="Forest" style="--sw:#34724B"></button>
-          </span>
-        </div>
+    <section class="cs-hero cs-hero--svc svc-hero svc-hero--brand" id="top" aria-labelledby="cs-title">
+      <img class="svc-hero__shape" src="/home/shapes/brand.webp" alt="" width="540" height="560" fetchpriority="high" decoding="async" />
+      <p class="cs__eyebrow"><a href="/#services">All services</a></p>
+      <h1 id="cs-title">Branding &amp; design<span class="end">.</span></h1>
+      <p class="cs__lede">Unique, eye-catching artwork that builds your brand and helps your business grow, delivered as one complete kit.</p>
+      <div class="cs__actions">
+        <a class="pill pill--solid" href="mailto:%BRAND.email%?subject=Free%20consultation%20%E2%80%94%20Branding%20%26%20brand%20kits" data-contact="Free consultation — Branding &amp; brand kits">Book a free consultation</a>
+        <a class="pill" href="#projects">See the work <svg aria-hidden="true"><use href="#nib"/></svg></a>
       </div>
     </section>
 
-    <section class="sec paper" id="more" aria-labelledby="more-title">
-      <header class="sec__head" data-reveal>
-        <p class="folio mono"><span>01</span><span>The practice</span></p>
-        <h2 id="more-title">Colour, composition, symmetry.</h2>
-      </header>
-      <div class="prose" data-reveal>
-        <p class="prose__big">I've spent more than two years practising colour theory, composition and symmetry, and I put all of it into artwork made for your business.</p>
-      </div>
-      <ul class="feats">
-        <li class="feat" data-reveal><h3>A palette that fits</h3><p>Colours chosen for what you do and who you serve.</p></li>
-        <li class="feat" data-reveal><h3>The full kit</h3><p>Logo, banner images, social media assets, document assets and templates.</p></li>
-        <li class="feat" data-reveal><h3>One identity</h3><p>Every piece delivered together, so everything looks like the same authentic business.</p></li>
+    <section class="cs-sec" id="more" aria-labelledby="more-title">
+      <h2 id="more-title">Colour, composition, symmetry<span class="end">.</span></h2>
+      <p class="cs__big svc-intro">I've spent more than two years practising colour theory, composition and symmetry, and I put all of it into artwork made for your business.</p>
+      <ul class="cs__feats">
+        <li><h3>A palette that fits</h3><p>Colours chosen for what you do and who you serve.</p></li>
+        <li><h3>The full kit</h3><p>Logo, banner images, social media assets, document assets and templates.</p></li>
+        <li><h3>One identity</h3><p>Every piece delivered together, so everything looks like the same authentic business.</p></li>
       </ul>
     </section>
-    <section class="sec" id="artwork" aria-labelledby="artwork-title">
-      <header class="sec__head" data-reveal>
-        <p class="folio mono"><span>02</span><span>Artwork</span></p>
-        <h2 id="artwork-title">Selected artwork.</h2>
-      </header>
-      <div class="gallery gallery--branding">
-        <!-- gallery:branding -->
+
+    <section class="cs-sec svc-kit" id="kit" aria-labelledby="kit-title">
+      <div class="svc-kit__copy">
+        <h2 id="kit-title">Try a colour<span class="end">.</span></h2>
+        <p>One colour changes the whole kit: the book, the cards, the stationery and the website.</p>
+        <div class="colours" role="group" aria-labelledby="kit-title">
+          <button type="button" class="swatch" data-accent="#E83C24" aria-pressed="true" aria-label="Ember" style="--sw:#E83C24"></button>
+          <button type="button" class="swatch" data-accent="#087F8C" aria-pressed="false" aria-label="Lagoon" style="--sw:#087F8C"></button>
+          <button type="button" class="swatch" data-accent="#F2A900" aria-pressed="false" aria-label="Saffron" style="--sw:#F2A900"></button>
+          <button type="button" class="swatch" data-accent="#34724B" aria-pressed="false" aria-label="Forest" style="--sw:#34724B"></button>
+        </div>
+      </div>
+      <!-- BrandKitScene: three.js on capable devices; the still is the fallback. -->
+      <figure class="kit" data-kit>
+        <img class="kit__still" src="/hero/brand-kit-ember.webp" alt="" width="1200" height="1000" loading="lazy" decoding="async" />
+        <div class="kit__canvas" data-kit-canvas></div>
+        <figcaption class="sr">A brand identity kit: a linen brand book with an embossed symbol, letterpress business cards, stationery and a phone showing a matching website.</figcaption>
+      </figure>
+    </section>
+
+    <section class="cs-sec" id="projects" aria-labelledby="projects-title">
+      <h2 id="projects-title">Selected artwork<span class="end">.</span></h2>
+      <div class="cases" data-cases>
+        <!-- work:brand -->
       </div>
     </section>
 
+    <section class="cs-cta" aria-labelledby="cta-title">
+      <h2 id="cta-title">Ready for one clear look?</h2>
+      <div class="cs__actions">
+        <a class="pill pill--solid" href="mailto:%BRAND.email%?subject=Quote%20%E2%80%94%20Branding%20%26%20brand%20kits" data-contact="Quote — Branding &amp; brand kits">Get a quote <svg aria-hidden="true"><use href="#nib"/></svg></a>
+        <!-- whatsapp -->
+      </div>
+      <a class="cs__next" href="/services/ai/"><span>Next service</span><b>AI &amp; software</b> <svg aria-hidden="true"><use href="#nib"/></svg></a>
+    </section>
   </main>
 
   <!-- include:contact -->
 
-  <script type="module" src="/src/main.js"></script>
+  <script type="module" src="/src/branding.js"></script>
   <!-- Cloudflare Web Analytics (cookieless visitor stats) -->
   <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "8ff7fc2e9f5e4881bfa5cd6faf012e49"}'></script>
 </body>

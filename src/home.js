@@ -1,13 +1,14 @@
 import { initReveal, initSmoothScroll } from './cinema.js';
 import { canDraw } from './strands/capable.js';
 import { initTilt } from './ui.js';
-import { initContact, initHeader, initHeroFx, initPress, initSoftButtons, initWorkFilter } from './site.js';
+import { fitName, initContact, initHeader, initHeroFx, initPress, initSoftButtons, initWorkFilter } from './site.js';
 
 // old links (#hero, #contact on the previous site) land on the right section
 const legacy = { '#hero': 'about', '#ai': 'services', '#branding': 'services', '#web': 'services' };
 if (legacy[location.hash]) document.getElementById(legacy[location.hash])?.scrollIntoView({ behavior: 'instant' });
 
 initHeader();
+fitName();
 initWorkFilter();
 initPress();
 initSoftButtons();

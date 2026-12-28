@@ -39,7 +39,7 @@ describe('initTour', () => {
     expect(root.querySelectorAll('button, input')).toHaveLength(0);
     expect(v.hasAttribute('controls')).toBe(true);
     const { readFileSync } = await import('node:fs');
-    for (const f of ['src/main.js', 'src/home.js', 'src/case.js']) expect(readFileSync(f, 'utf8')).not.toMatch(/initTours?\(/);
+    for (const f of ['src/home.js', 'src/case.js', 'src/branding.js']) expect(readFileSync(f, 'utf8')).not.toMatch(/initTours?\(/);
     expect(v.hasAttribute('loop')).toBe(true);
   });
   test('plays muted when scrolled into view and pauses when it leaves', () => {

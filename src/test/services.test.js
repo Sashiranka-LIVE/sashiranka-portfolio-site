@@ -1,4 +1,4 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { beforeEach, describe, expect, test } from 'vitest';
 import { loadPage, ROOT, SERVICE_PAGES, servesPath } from './page.js';
@@ -40,9 +40,11 @@ describe.each(ALL)('%s', (path) => {
       expect(img.hasAttribute('alt') && img.getAttribute('width') && img.getAttribute('height'), img.outerHTML).toBeTruthy();
     }
   });
-  test.skipIf(['index.html', 'services/systems/index.html'].includes(path))('the hero film points at encoded footage that exists, and is marked ready', () => {
-    expect($('#hero').dataset.film).toBe('ready');
-    for (const s of $$('#hero video source')) expect(existsSync(resolve(ROOT, 'public', s.dataset.src.slice(1))), s.dataset.src).toBe(true);
+  test('no TODO placeholder anywhere in the live page', () => expect(document.body.textContent).not.toMatch(/TODO/));
+  test('the light design, on every page: no old stylesheet, no footage hero', () => {
+    expect($('body').classList.contains('home')).toBe(true);
+    expect($$('link[rel="stylesheet"]').map((l) => l.getAttribute('href'))).toContain('/src/home.css');
+    expect($('.cine')).toBeNull();
   });
   test('canonical URL matches the page', () => {
     const expected = path === 'index.html' ? 'https://sashiranka.me/' : `https://sashiranka.me/${path.replace('index.html', '')}`;
@@ -63,17 +65,20 @@ describe('services pages content rules', () => {
     expect(hrefs).toContain('https://sashiranka-live.github.io/Salte-n-Fade-admin-portal-business-hub/');
     expect(hrefs).toContain('https://sashiranka-live.github.io/Inspired-College-C-hub/');
   });
-  test('Websites shows Nestora live, no Free Paradise, and only Webflow/WordPress is still a TODO', () => {
+  test('Websites shows Nestora live and the Tivanka case study, no Free Paradise', () => {
     loadPage('services/websites/index.html');
     expect($$('.case__link').map((a) => a.href)).toContain('https://retail.nestora-21x.pages.dev/');
+    expect($('a[href="/projects/travel-with-tivanka/"]')).not.toBeNull();
     expect($('main').innerHTML).not.toMatch(/Paradise/i);
-    expect($$('.case--todo')).toHaveLength(1);
   });
-  test('mock UIs are labelled as illustrations', () => {
-    for (const p of ['form-to-print', 'apps', 'ai']) {
-      loadPage(`services/${p}/index.html`);
-      expect($('.mock__label').textContent).toMatch(/illustration/i);
-    }
+  test('the example chat is labelled as an illustration', () => {
+    loadPage('services/ai/index.html');
+    expect($('.mock__label').textContent).toMatch(/illustration/i);
+  });
+  test('one font family: SF Pro from the device, then Inter', () => {
+    const css = ['base', 'home', 'case'].map((f) => readFileSync(resolve(ROOT, `src/${f}.css`), 'utf8')).join(' ');
+    expect(css).toMatch(/--f-text:-apple-system,BlinkMacSystemFont,'SF Pro Display'/);
+    expect(css).not.toMatch(/Archivo|JetBrains|Poppins|Inter Tight/);
   });
 });
 

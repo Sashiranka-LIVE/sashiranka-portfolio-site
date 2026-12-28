@@ -7,4 +7,4 @@ initContact();
 initHeroFx();
 initSoftButtons();
 initSmoothScroll();
-initReveal(document, { pieces: ':is(h2, .cs__cols > *, .cs__feats > li, .cs__stack, .cs__actions, .cs__next, .quote, .case)' });
+initReveal(document, { pieces: ':is(h2, .cs__cols > *, .cs__feats > li, .cs__stack, .cs__actions, .cs__next, .quote, .case, .svc-case, .svc-chat, .kit, .colours)' });
