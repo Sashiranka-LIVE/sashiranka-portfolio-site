@@ -188,6 +188,15 @@ export function initPress(doc = document, { hold = 170, go = (href) => { locatio
   window.addEventListener('pageshow', () => cards.forEach(up));
 }
 
+/** Every other button: a quick tap still shows it going down, for `hold` ms at least. */
+export function initSoftButtons(doc = document, { hold = 150 } = {}) {
+  doc.querySelectorAll('.pill, .cta').forEach((b) => {
+    let since = 0;
+    b.addEventListener('pointerdown', (e) => { if (!e.button) { since = performance.now(); b.classList.add('pressed'); } });
+    ['pointercancel', 'pointerleave', 'pointerup'].forEach((t) => b.addEventListener(t, () => setTimeout(() => b.classList.remove('pressed'), Math.max(0, hold - (performance.now() - since)))));
+  });
+}
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /**

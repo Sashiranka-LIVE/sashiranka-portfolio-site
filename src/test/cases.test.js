@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CASE_PAGES, loadPage, ROOT, servesPath } from './page.js';
 import { CATEGORIES, WORKS } from '../projects.js';
-import { filterCards, initPress, initWorkFilter, mailtoDraft, whatsappDraft } from '../site.js';
+import { filterCards, initPress, initSoftButtons, initWorkFilter, mailtoDraft, whatsappDraft } from '../site.js';
 import { applyNeeds } from '../../plugins/sections.js';
 import { BRAND } from '../config.js';
 
@@ -87,6 +87,15 @@ describe('Selected work on the home page', () => {
     window.addEventListener('click', (e) => { went.push(e.defaultPrevented); e.preventDefault(); }, { once: true });
     click({ ctrlKey: true });
     expect(went.at(-1)).toBe(false);
+  });
+  test('every other button shows the press for a moment, even on a quick tap', async () => {
+    loadPage();
+    initSoftButtons(document, { hold: 20 });
+    const b = $('#about .pill');
+    b.dispatchEvent(new MouseEvent('pointerdown')); b.dispatchEvent(new MouseEvent('pointerup'));
+    expect(b.classList.contains('pressed')).toBe(true);
+    await new Promise((r) => setTimeout(r, 45));
+    expect(b.classList.contains('pressed')).toBe(false);
   });
   test('the category buttons filter the cards; AI shows a note while it has no work', () => {
     loadPage();

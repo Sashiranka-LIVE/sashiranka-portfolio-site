@@ -36,8 +36,8 @@ export function applyNeeds(html, brand, preview) {
   return html.replace(/<!--\s*needs:([\w-]+)\s*-->([\s\S]*?)<!--\s*\/needs:\1\s*-->/g, (_, key, body) => (preview || has(key, brand) ? body : ''));
 }
 
-// the service buttons' arrow: one pen stroke, thin at the tail, like the signature and the strands' ends
-const NIB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.2c4.5-.9 10-1.2 15.3-.9-1.7-1.1-3-2.7-3.7-4.7-.3-.9 1-1.4 1.4-.5 1.1 2.6 3 4.3 5.7 5.2.7.3.7 1.2 0 1.5-2.7.9-4.6 2.6-5.7 5.2-.4.9-1.7.4-1.4-.5.7-2 2-3.6 3.7-4.7-5.3.3-10.8.3-15.3-.6Z"/></svg>';
+// the soft buttons' arrow: one pen stroke, thin at the tail, like the signature and the strands' ends
+const NIB = '<svg aria-hidden="true"><use href="#nib"/></svg>';
 
 // one small line icon per service, on the coloured tile of its card
 const SERVICE_ICONS = {
@@ -173,7 +173,7 @@ export function caseBody(slug, { preview, brand }) {
       <h1 id="cs-title">${esc(w.name)}<span class="end">.</span></h1>
       <p class="cs__lede">${esc(c.title)}</p>
       <dl class="cs__facts">${factRows}</dl>
-      <div class="cs__actions">${live}<a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${ARR}</a></div>
+      <div class="cs__actions">${live}<a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${NIB}</a></div>
       <figure class="cs__film">
         <video controls playsinline preload="none" poster="${c.video.poster}" width="1280" height="720">
           <source src="${c.video.land}" type="video/mp4" />
@@ -206,7 +206,7 @@ ${showResult || showQuote ? `
     <section class="cs-cta" aria-labelledby="cta-title">
       <h2 id="cta-title">Need something like this?</h2>
       <div class="cs__actions">
-        <a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${ARR}</a>
+        <a class="pill pill--solid" href="mailto:${esc(brand.email)}?subject=${subject}" data-contact="Something like ${esc(w.name)}">Get a quote ${NIB}</a>
         ${whatsapp(brand, { preview, text: `Hi Sashiranka, I saw ${w.name} on your site. I need something like it.` })}
       </div>
       <a class="cs__next" href="/projects/${next.slug}/"><span>Next case study</span><b>${esc(next.name)}</b> ${ARR}</a>
