@@ -193,8 +193,19 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 .svc h3{font-size:max(21px,1.95vw);line-height:1.04;text-wrap:balance!important;max-width:9.5em}
 .svc p{font-size:max(15px,1.05vw);line-height:1.38;margin-top:.6vw;max-width:15em}
 .svc--ai p{max-width:19em}
-.svc__go{display:grid;place-items:center;width:max(38px,2.8vw);height:max(38px,2.8vw);margin-top:auto;border:1.5px solid currentColor;border-radius:50%;font-size:max(15px,1.1vw);transition:background .2s,color .2s}
-.svc:is(:hover,:focus-visible) .svc__go{background:var(--ink);color:var(--paper)}
+/* the soft button: raised out of the card, it sinks in and fills with the card's colour when pressed */
+.svc{--lift:#8d97cf;--deep:#04158a;--glint:#5f75ff;--arrow:var(--blue);--on:#fff;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.svc:is(.svc--web,.svc--brand){--lift:#dd9468;--deep:#a83200;--glint:#ff9a63;--arrow:#d94400;--on:var(--ink)}
+.svc--apps{--lift:#a3936c;--deep:#000;--glint:#55524c;--arrow:var(--ink);--on:var(--paper)}
+.svc__go{--s:max(50px,3.9vw);display:grid;place-items:center;flex:none;width:var(--s);height:var(--s);margin-top:auto;border-radius:50%;color:var(--arrow);
+  background:linear-gradient(145deg,color-mix(in srgb,var(--tint) 30%,#fff),var(--tint));
+  box-shadow:calc(var(--s)*-.08) calc(var(--s)*-.08) calc(var(--s)*.17) #fff,calc(var(--s)*.09) calc(var(--s)*.11) calc(var(--s)*.21) color-mix(in srgb,var(--lift) 62%,transparent),inset 1px 1px 1px #fff;
+  transition:transform .45s cubic-bezier(.2,2.1,.4,1),box-shadow .3s,background .25s,color .2s}
+.svc__go svg{width:54%;height:54%;fill:currentColor;transition:transform .4s cubic-bezier(.2,1.7,.4,1)}
+.svc:is(:hover,:focus-visible) .svc__go svg{transform:translateX(9%)}
+.svc:is(.pressed,:active) .svc__go{transform:scale(.95);color:var(--on);background:var(--tile);transition-duration:.08s;transition-timing-function:ease-out;
+  box-shadow:-2px -2px 5px #fff,2px 2px 5px color-mix(in srgb,var(--lift) 50%,transparent),inset calc(var(--s)*.06) calc(var(--s)*.08) calc(var(--s)*.15) var(--deep),inset calc(var(--s)*-.04) calc(var(--s)*-.04) calc(var(--s)*.1) var(--glint)}
+.svc:is(.pressed,:active) .svc__go svg{transform:translateX(16%) scale(.94)}
 .svc__shape{position:absolute;z-index:-1;right:-2.6vw;bottom:-2.6vw;width:15vw;height:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 .svc:is(.svc--ai,.svc--web) .svc__shape{width:20vw;right:-2.4vw;bottom:-3vw}
 .svc.svc--apps .svc__shape{width:10.5vw;right:-.8vw}
@@ -378,7 +389,7 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .svc--ai h3{font-size:clamp(21px,5.8vw,28px)}
   .svc p{font-size:13.5px;line-height:1.35;margin:5px 0 12px}
   .svc--ai p{font-size:15px;max-width:min(14.5em,54vw)}
-  .svc__go{width:34px;height:34px;font-size:14px}
+  .svc__go{--s:46px;margin-left:2px;margin-bottom:2px}
   .svc .svc__shape,.svc.svc--web .svc__shape{width:104px;right:-20px;bottom:-22px}
   .svc.svc--ai .svc__shape{width:clamp(130px,41vw,172px);right:-32px;bottom:-26px}
   .svc.svc--apps .svc__shape{width:64px;right:2px;bottom:-34px}

@@ -36,6 +36,9 @@ export function applyNeeds(html, brand, preview) {
   return html.replace(/<!--\s*needs:([\w-]+)\s*-->([\s\S]*?)<!--\s*\/needs:\1\s*-->/g, (_, key, body) => (preview || has(key, brand) ? body : ''));
 }
 
+// the service buttons' arrow: one pen stroke, thin at the tail, like the signature and the strands' ends
+const NIB = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12.2c4.5-.9 10-1.2 15.3-.9-1.7-1.1-3-2.7-3.7-4.7-.3-.9 1-1.4 1.4-.5 1.1 2.6 3 4.3 5.7 5.2.7.3.7 1.2 0 1.5-2.7.9-4.6 2.6-5.7 5.2-.4.9-1.7.4-1.4-.5.7-2 2-3.6 3.7-4.7-5.3.3-10.8.3-15.3-.6Z"/></svg>';
+
 // one small line icon per service, on the coloured tile of its card
 const SERVICE_ICONS = {
   ai: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',
@@ -55,7 +58,7 @@ export function servicesCards() {
           <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true">${SERVICE_ICONS[c.id]}</svg></span>
           <h3>${esc(c.name)}</h3>
           <p>${esc(c.blurb)}</p>
-          <span class="svc__go">${RIGHT}</span>
+          <span class="svc__go">${NIB}</span>
         </a>`).join('\n        ');
 }
 

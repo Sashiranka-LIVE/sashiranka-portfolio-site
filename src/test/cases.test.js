@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CASE_PAGES, loadPage, ROOT, servesPath } from './page.js';
 import { CATEGORIES, WORKS } from '../projects.js';
-import { filterCards, initWorkFilter, mailtoDraft, whatsappDraft } from '../site.js';
+import { filterCards, initPress, initWorkFilter, mailtoDraft, whatsappDraft } from '../site.js';
 import { applyNeeds } from '../../plugins/sections.js';
 import { BRAND } from '../config.js';
 
@@ -70,6 +70,23 @@ describe('Selected work on the home page', () => {
       expect(existsSync(file(c.querySelector('.svc__shape').getAttribute('src')))).toBe(true);
       expect(c.getAttribute('href')).toMatch(/^\/services\//);
     }
+  });
+  test('a service card goes down when pressed, then opens its page; new-tab clicks are left alone', async () => {
+    loadPage();
+    const went = [];
+    initPress(document, { hold: 5, go: (h) => went.push(new URL(h).pathname), calm: false });
+    const c = $('#services .svc--web');
+    const click = (o) => { const e = new MouseEvent('click', { bubbles: true, cancelable: true, ...o }); c.dispatchEvent(e); return e; };
+    expect(click().defaultPrevented).toBe(true);
+    expect(c.classList.contains('pressed')).toBe(true);
+    click();
+    await new Promise((r) => setTimeout(r, 25));
+    expect(went).toEqual(['/services/websites/']);
+    window.dispatchEvent(new Event('pageshow'));
+    expect(c.classList.contains('pressed')).toBe(false);
+    window.addEventListener('click', (e) => { went.push(e.defaultPrevented); e.preventDefault(); }, { once: true });
+    click({ ctrlKey: true });
+    expect(went.at(-1)).toBe(false);
   });
   test('the category buttons filter the cards; AI shows a note while it has no work', () => {
     loadPage();

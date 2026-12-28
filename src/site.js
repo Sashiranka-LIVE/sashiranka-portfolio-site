@@ -164,6 +164,30 @@ export function initWorkFilter(doc = document) {
   buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.filter)));
 }
 
+/**
+ * Service cards: the button goes down with the finger, and stays down for a moment before the page changes,
+ * so a quick tap is felt too. New-tab clicks and reduced motion are left alone.
+ */
+export function initPress(doc = document, { hold = 170, go = (href) => { location.href = href; }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
+  const cards = [...doc.querySelectorAll('.svc')];
+  const up = (c) => c.classList.remove('pressed');
+  cards.forEach((c) => {
+    let leaving = false;
+    c.addEventListener('pointerdown', (e) => { if (!e.button) c.classList.add('pressed'); });
+    ['pointercancel', 'pointerleave', 'pointerup'].forEach((t) => c.addEventListener(t, () => { if (!leaving) up(c); }));
+    c.addEventListener('click', (e) => {
+      if (calm || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      e.preventDefault();
+      if (leaving) return;
+      leaving = true; c.classList.add('pressed');
+      try { navigator.vibrate?.(10); } catch { /* not allowed here */ }
+      setTimeout(() => { leaving = false; go(c.href); }, hold);
+    });
+  });
+  // back from the service page: the button is up again
+  window.addEventListener('pageshow', () => cards.forEach(up));
+}
+
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
 
 /**
