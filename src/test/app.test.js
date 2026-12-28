@@ -53,7 +53,7 @@ describe('page structure', () => {
     const beacon = $('script[src="https://static.cloudflareinsights.com/beacon.min.js"]');
     expect(beacon.getAttribute('data-cf-beacon')).toContain('8ff7fc2e9f5e4881bfa5cd6faf012e49');
     expect($('link[rel="canonical"]').getAttribute('href')).toBe('https://sashiranka.me/');
-    expect($('meta[property="og:image"]').getAttribute('content')).toBe('https://sashiranka.me/og.png');
+    expect($('meta[property="og:image"]').getAttribute('content')).toBe('https://sashiranka.me/share-2027.jpg');
     expect($('meta[property="og:title"]').getAttribute('content')).toContain('Sashiranka');
     expect($('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
     expect($('link[rel="icon"][href="/favicon.svg"]')).not.toBeNull();
