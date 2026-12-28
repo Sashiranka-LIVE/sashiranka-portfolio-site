@@ -30,7 +30,7 @@ describe('section looks', () => {
     loadPage();
     const lead = document.querySelector('#studio .lead');
     expect(lead.textContent.replace(/\s+/g, ' ').trim()).toBe('Tineesha Logeeth Head of Brand Identity');
-    expect(lead.getAttribute('href')).toBe('https://vzip-web.github.io/Tineesha-portfolio/');
+    expect(lead.getAttribute('href')).toBe('https://develogenz.dev/tineesha/');
     expect(lead.querySelector('img').getAttribute('alt')).toBe('Portrait of Tineesha Logeeth');
   });
 });

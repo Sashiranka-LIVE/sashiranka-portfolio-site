@@ -105,7 +105,7 @@ describe('home page (your design)', () => {
   test('the company line names the company, not a TODO', () => {
     expect($('#about .role').textContent).toContain('Founder, DEVELOGENZ');
     // the one allowed mention is the address of Tineesha's portfolio
-    expect(document.documentElement.innerHTML.replaceAll('https://vzip-web.github.io/Tineesha-portfolio/', '')).not.toMatch(/VZiP/i);
+    expect(document.documentElement.innerHTML).not.toMatch(/VZiP/i);
     expect($('#about .todo')).toBeNull();
   });
   test('Selected work shows Nestora, not Free Paradise', () => {
