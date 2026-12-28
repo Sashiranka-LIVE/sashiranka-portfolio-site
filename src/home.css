@@ -131,7 +131,7 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.4vw 1.7vw;margin:2.6vw 0 3vw}
 .case{position:relative;display:block;background:var(--paper);border-radius:1.2vw;box-shadow:0 .5vw 1.1vw .5vw var(--paper)}
 .case .frame{position:relative;aspect-ratio:1.02;background:var(--bone)}
-.case:hover .frame>img,.case:hover .frame>picture>img,.showcase .frame:hover img{transform:scale(1.035)}
+.case:hover .frame>img,.showcase .frame:hover img{transform:scale(1.035)}
 .case h3{display:flex;align-items:center;gap:.4em;font-size:max(20px,1.75vw);margin:.35vw 0 .5vw}
 .case h3 svg{font-size:.62em}
 .case:hover h3{color:var(--blue)}
@@ -359,7 +359,14 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .case__flag{font-size:11px;font-weight:560;padding:.32em .7em}
 }
 
-.case__short,.case__note{display:none}
+/* the work as app icons, four to a row; the strands run down the free side */
+.apps-grid{display:grid;grid-template-columns:repeat(4,12.6vw);gap:3.2vw 3.6vw;margin:3vw 0 0}
+.app{text-align:center;background:none;box-shadow:none;border-radius:2.9vw}
+.app__icon{display:block;width:100%;height:auto;aspect-ratio:1;border-radius:23%;box-shadow:0 0 0 1px #0b0b0c1a,0 .9vw 2vw -.9vw #0b0b0c66;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.app:hover .app__icon{transform:translateY(-.4vw)}
+.app:active .app__icon{transform:scale(.94)}
+.home .app h3{display:block;margin:1vw -1vw 0;font-size:max(15px,1.25vw);font-weight:580;line-height:1.16;letter-spacing:-.025em;text-wrap:balance}
+.app__note{display:block;margin:.3vw -1vw 0;font-size:max(12px,.92vw);line-height:1.3;opacity:.68}
 
 /* ===== phones and small tablets: services two to a row, the work as app icons, four to a row */
 @media(max-width:900px){
@@ -377,14 +384,11 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .svc.svc--apps .svc__shape{width:64px;right:2px;bottom:-34px}
   .svc.svc--systems .svc__shape{width:80px;right:-12px;bottom:-14px}
 
-  .cases[data-cases]{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(10px,3.2vw,26px);margin:22px 0 0}
-  .cases[data-cases] .case{border-radius:24%/20%;text-align:center;box-shadow:none;background:none}
-  .cases[data-cases] .frame{aspect-ratio:1;border-radius:23%;box-shadow:0 0 0 1px #0b0b0c1a,0 6px 14px -6px #0b0b0c59}
-  .cases[data-cases] :is(.case__logo,.case__flag,.case__client,.case__tags,.case>p,.case__full){display:none}
-  .cases[data-cases] h3{display:block;margin:9px -4px 0;font-size:clamp(11.5px,3.15vw,17px);font-weight:560;line-height:1.16;letter-spacing:-.02em;text-wrap:balance}
-  .cases[data-cases] :is(.case__short,.case__note){display:block}
-  .cases[data-cases] .case__note{margin-top:2px;font-size:max(11px,1.7vw);opacity:.66}
-  .cases[data-cases] .case:active .frame{transform:scale(.94)}
+  .apps-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(10px,3.2vw,26px);margin:22px 0 0}
+  .app__icon{box-shadow:0 0 0 1px #0b0b0c1a,0 6px 14px -6px #0b0b0c59}
+  .home .app h3{margin:9px -4px 0;font-size:clamp(11.5px,3.15vw,17px);font-weight:560;letter-spacing:-.02em}
+  .app__note{margin:2px 0 0;font-size:max(11px,1.7vw)}
+  .app__kind{display:none}
 }
 @media(min-width:600px) and (max-width:900px){
   .svc,.svc--web{min-height:240px;padding:20px}

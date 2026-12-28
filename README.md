@@ -30,7 +30,7 @@ Name, company, email, socials and the logo live in `src/config.js` (`BRAND`). `i
 - **Styles:** `src/base.css` (design system: Archivo + JetBrains Mono, ink/paper/red, header, buttons, footer, dialog) on every page; `src/home.css` for the home sections; `src/style.css` for the service pages.
 - **Scripts:** `src/site.js` (header scroll-spy and menu, Cove gallery, contact dialog that writes an email draft) on every page; `src/home.js` is the home entry, `src/main.js` the service-page entry.
 - **Home hero:** one artwork in two layers, `public/home/hero/man-*.webp` over `brain-*.webp`; `strands.webp` tells the brain shader which way each strand lies. `src/strands/` draws the brain and the strands that run down the page (`route.js` is the geometry). Without WebGL 2 the still artwork shows.
-- **Service cards and work icons:** `public/home/shapes/<service>.webp` are rendered from `tools/shapes.html` (three.js, the artwork's colours). On phones each work shows as an app icon, `public/home/icons/<slug>.webp` (288 px, the client's logo), four to a row; a new work needs one.
+- **Service cards and work icons:** `public/home/shapes/<service>.webp` are rendered from `tools/shapes.html` (three.js, the artwork's colours). On the home page each work is an app icon, `public/home/icons/<slug>.webp` (400 px, the client's logo), four to a row; a new work needs one.
 - **Other home images:** `public/home/` (Cove, three case images, Nestora), WebP with `-800` versions.
 
 ## Footage

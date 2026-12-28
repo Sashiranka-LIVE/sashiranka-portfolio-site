@@ -64,27 +64,34 @@ export function workFilters() {
   return [btn('all', 'All work'), ...CATEGORIES.map((c) => btn(c.id, c.name))].join('');
 }
 
-function card(w, icons) {
+function card(w) {
   const m = w.media;
   const flag = w.concept ? '<span class="case__flag">Concept</span>' : w.case ? '<span class="case__flag case__flag--study">Case study</span>' : '';
   const logo = m.logo
     ? `<span class="case__logo${m.logo.wide ? ' case__logo--wide' : ''}"><img src="${m.logo.src}" alt="${esc(m.logo.alt)}" width="${m.logo.w}" height="${m.logo.h}" loading="lazy" decoding="async" /></span>`
     : m.word ? `<span class="case__logo case__logo--word">${esc(m.word)}<i aria-hidden="true"></i></span>` : '';
   const img = `<img src="${m.card}" alt="${esc(m.alt)}" width="720" height="720" loading="lazy" decoding="async" />`;
-  const pic = `<picture><source media="(max-width:900px)" srcset="/home/icons/${w.slug}.webp" />${img}</picture>`;
-  const name = icons && w.short ? `<span class="case__full">${esc(w.name)}</span><span class="case__short">${esc(w.short)}</span>` : esc(w.name);
   const tags = [categoryName(w.cat), w.platform].map((t) => `<li>${esc(t)}</li>`).join('');
   return `<a class="case" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
-          <div class="frame">${icons ? pic : img}${logo}${flag}</div>
+          <div class="frame">${img}${logo}${flag}</div>
           <p class="case__client">${esc(w.client)}${w.kind && w.kind !== w.client ? ` · ${esc(w.kind)}` : ''}</p>
-          <h3>${name} ${ARR}</h3>${icons && w.concept ? '<span class="case__note">Concept</span>' : ''}
+          <h3>${esc(w.name)} ${ARR}</h3>
           <p>${esc(w.result)}</p>
           <ul class="case__tags" aria-label="Category and platform">${tags}</ul>
         </a>`;
 }
 
-/** icons: on phones each work is an app icon, four in a row (home page only). */
-export const workCards = (filter = () => true, { icons = false } = {}) => WORKS.filter(filter).map((w) => card(w, icons)).join('\n        ');
+/** The home page: each work is an app icon, four to a row, over its name. */
+function icon(w) {
+  return `<a class="case app" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
+          <img class="app__icon" src="/home/icons/${w.slug}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" />
+          <h3>${esc(w.short || w.name)}</h3>
+          ${w.concept ? '<span class="app__note">Concept</span>' : `<span class="app__note app__kind">${esc(w.kind)}</span>`}
+        </a>`;
+}
+
+export const workIcons = () => WORKS.map(icon).join('\n        ');
+export const workCards = (filter = () => true) => WORKS.filter(filter).map(card).join('\n        ');
 
 export function trustStrip({ preview }) {
   const logos = CLIENT_LOGOS.map((l) => `<li><img src="${l.src}" alt="${esc(l.alt)}" width="${l.w}" height="${l.h}" loading="lazy" decoding="async" /></li>`).join('');

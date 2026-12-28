@@ -41,31 +41,26 @@ describe('the work list (src/projects.js)', () => {
 });
 
 describe('Selected work on the home page', () => {
-  test('a card for every work, with its category and platform tags', () => {
+  test('an app icon for every work, with its own image', () => {
     loadPage();
     const cards = $$('#work .case');
     expect(cards).toHaveLength(WORKS.length);
-    expect(cards[0].querySelector('.case__tags').textContent).toBe('Mobile appsAndroid');
-  });
-  test('case study cards go to their own page; concepts say so', () => {
-    loadPage();
-    expect($$('#work .case[href^="/projects/"]').map((a) => a.getAttribute('href'))).toEqual(CASE_PAGES.map((p) => `/projects/${p}/`));
-    expect($$('#work .case__flag').filter((f) => f.textContent === 'Concept')).toHaveLength(2);
-  });
-  test('Salt & Fade and Inspire College keep their logo files; Overdue its wordmark', () => {
-    loadPage();
-    const imgs = $$('#work .case__logo img');
-    expect(imgs.map((i) => i.getAttribute('alt'))).toEqual(['Salt & Fade', 'Inspire College']);
-    for (const i of imgs) expect(existsSync(file(i.getAttribute('src')))).toBe(true);
-    expect($('#work .case__logo--word').textContent.trim()).toBe('Overdue');
-  });
-  test('phones get an app icon for every work, and concepts still say so under the name', () => {
-    loadPage();
-    const src = $$('#work .case source[media="(max-width:900px)"]').map((e) => e.getAttribute('srcset'));
+    const src = cards.map((c) => c.querySelector('.app__icon').getAttribute('src'));
     expect(src).toEqual(WORKS.map((w) => `/home/icons/${w.slug}.webp`));
     for (const f of src) expect(existsSync(file(f)), f).toBe(true);
-    expect($$('#work .case__note').map((n) => n.textContent)).toEqual(['Concept', 'Concept']);
-    expect($('#work .case__short').textContent).toBe('Nestora');
+    expect(cards[4].querySelector('h3').textContent).toBe('Nestora');
+  });
+  test('case studies go to their own page; concepts say so', () => {
+    loadPage();
+    expect($$('#work .case[href^="/projects/"]').map((a) => a.getAttribute('href'))).toEqual(CASE_PAGES.map((p) => `/projects/${p}/`));
+    expect($$('#work .app__note').filter((f) => f.textContent === 'Concept')).toHaveLength(2);
+  });
+  test('Business systems keeps the full cards, with tags and logos', () => {
+    loadPage('services/systems/index.html');
+    expect($$('.app')).toHaveLength(0);
+    expect($$('.case .case__tags').length).toBe(WORKS.filter((w) => w.cat === 'systems' || w.also.includes('systems')).length);
+    expect($$('.case__logo img').map((i) => i.getAttribute('alt'))).toEqual(['Salt & Fade', 'Inspire College']);
+    expect($('.case__logo--word').textContent.trim()).toBe('Overdue');
   });
   test('a service card for every category, AI first, each with its own shape and page', () => {
     loadPage();
