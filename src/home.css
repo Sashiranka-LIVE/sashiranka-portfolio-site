@@ -131,7 +131,7 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 .cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3.4vw 1.7vw;margin:2.6vw 0 3vw}
 .case{position:relative;display:block;background:var(--paper);border-radius:1.2vw;box-shadow:0 .5vw 1.1vw .5vw var(--paper)}
 .case .frame{position:relative;aspect-ratio:1.02;background:var(--bone)}
-.case:hover .frame>img,.showcase .frame:hover img{transform:scale(1.035)}
+.case:hover .frame>img,.case:hover .frame>picture>img,.showcase .frame:hover img{transform:scale(1.035)}
 .case h3{display:flex;align-items:center;gap:.4em;font-size:max(20px,1.75vw);margin:.35vw 0 .5vw}
 .case h3 svg{font-size:.62em}
 .case:hover h3{color:var(--blue)}
@@ -181,16 +181,25 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 .trust__kinds{font-weight:560;letter-spacing:-.02em;font-size:max(15px,1.1vw)}
 .trust__kinds span{color:var(--red);margin:0 .3em}
 #services h2,#work h2,#testimonials h2,#process h2,#packages h2,#studio h2{width:fit-content}
-.svcs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1.2vw;margin-top:4.4vw}
-.svc{position:relative;display:flex;flex-direction:column;gap:.9vw;min-height:21vw;padding:1.6vw 1.4vw;border-radius:1.2vw;background:var(--paper);border:2px solid var(--ink);transition:background .25s,color .25s,translate .3s}
-.svc__no{font-weight:600;font-size:max(13px,.9vw);color:var(--red)}
-.svc h3{display:flex;align-items:flex-start;justify-content:space-between;gap:.4em;font-size:max(20px,1.6vw);line-height:1.05;text-wrap:balance!important}
-.svc h3 svg{font-size:.7em;margin-top:.15em;transition:translate .22s}
-.svc p{font-size:max(15px,1vw);line-height:1.4}
-.svc__count{margin-top:auto;font-size:max(13px,.9vw);font-weight:560}
-.svc:hover{background:var(--blue);border-color:var(--blue);color:#fff;translate:0 -4px}
-.svc:hover .svc__no{color:var(--paper)}
-.svc:hover h3 svg{translate:.15em 0}
+/* services: tinted cards, each with a 3D shape in the artwork's colours running off its corner */
+.svcs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:1.4vw;margin-top:4.4vw}
+.svc{--tint:var(--sky);--tile:var(--blue);--sky:#d9defa;--peach:#ffdcc6;position:relative;isolation:isolate;overflow:hidden;grid-column:span 2;display:flex;flex-direction:column;align-items:flex-start;min-height:19.5vw;padding:1.7vw;border-radius:1.7vw;color:var(--ink);background:linear-gradient(115deg,color-mix(in srgb,var(--tint) 45%,#fffdf8),var(--tint) 75%)}
+.svc--ai,.svc--web{grid-column:span 3;min-height:21vw}
+.svc:is(.svc--web,.svc--brand){--tint:var(--peach);--tile:var(--red)}
+.svc--apps{--tint:var(--bone);--tile:var(--ink)}
+.svc__icon{display:grid;place-items:center;width:max(42px,3.3vw);height:max(42px,3.3vw);border-radius:.9vw;background:var(--tile);color:#fff;margin-bottom:1.2vw}
+.svc--web .svc__icon,.svc--brand .svc__icon{color:var(--ink)}
+.svc__icon svg{width:56%;height:56%;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.svc h3{font-size:max(21px,1.95vw);line-height:1.04;text-wrap:balance!important;max-width:9.5em}
+.svc p{font-size:max(15px,1.05vw);line-height:1.38;margin-top:.6vw;max-width:15em}
+.svc--ai p{max-width:19em}
+.svc__go{display:grid;place-items:center;width:max(38px,2.8vw);height:max(38px,2.8vw);margin-top:auto;border:1.5px solid currentColor;border-radius:50%;font-size:max(15px,1.1vw);transition:background .2s,color .2s}
+.svc:is(:hover,:focus-visible) .svc__go{background:var(--ink);color:var(--paper)}
+.svc__shape{position:absolute;z-index:-1;right:-2.6vw;bottom:-2.6vw;width:15vw;height:auto;transition:transform .5s cubic-bezier(.2,.8,.2,1)}
+.svc:is(.svc--ai,.svc--web) .svc__shape{width:20vw;right:-2.4vw;bottom:-3vw}
+.svc.svc--apps .svc__shape{width:10.5vw;right:-.8vw}
+.svc.svc--systems .svc__shape{width:12.5vw;right:-1.6vw;bottom:-1.8vw}
+.svc:hover .svc__shape{transform:translate(-3%,-3%) rotate(-4deg)}
 .filters{display:flex;flex-wrap:wrap;gap:.6vw;margin-top:3.2vw}
 .chip{border:2px solid var(--ink);border-radius:999px;padding:.5em 1.05em;font-weight:560;font-size:max(14px,.98vw);letter-spacing:-.015em;background:var(--paper);transition:background .2s,color .2s;min-height:44px}
 .chip:hover{background:var(--bone)}
@@ -292,8 +301,6 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .apps{margin-top:26px}.apps__label{margin-bottom:10px}.apps__track{gap:24px;padding-right:24px}.apps__track li{gap:8px}
   .cases{grid-template-columns:1fr;gap:38px;margin:24px 0 30px}
   .trust{margin:0 var(--g);padding:18px 0}
-  .svcs{grid-template-columns:1fr;gap:12px;margin-top:30px}
-  .svc{min-height:0;padding:20px 18px;gap:8px;border-radius:14px}
   .filters{gap:8px;margin-top:24px}
   .case__client{margin-top:14px}.case__tags{gap:6px;margin-top:10px}.case__flag{right:12px;top:12px}
   .quotes{grid-template-columns:1fr;gap:16px;margin-top:30px}.quote{padding:22px;border-radius:14px;gap:22px}
@@ -317,7 +324,7 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .home h2{font-size:8.6vw}
   #about h1{font-size:17vw}
   .cases{grid-template-columns:1fr 1fr;gap:30px 22px}
-  .svcs,.packs{grid-template-columns:1fr 1fr}
+  .packs{grid-template-columns:1fr 1fr}
   .quotes{grid-template-columns:1fr 1fr}
   :is(#services,#work,#testimonials,#process,#packages,#studio){padding-top:26vw}
   .contact__band h2{font-size:11vw}
@@ -339,13 +346,6 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .summary{font-size:clamp(16px,4.4vw,19px);font-weight:500}
   .role{font-size:13px;opacity:.72}
 
-  /* What I can build for you: a plain list, title and one line each */
-  .svcs{gap:0;margin-top:22px;border-top:1.5px solid var(--rule)}
-  .svc{gap:3px;padding:14px 0;border:0;border-bottom:1.5px solid var(--rule);border-radius:0;background:none}
-  .svc:hover{background:none;color:inherit;translate:none}
-  .svc__no,.svc__count,.svc h3 svg{display:none}
-  .svc h3{font-size:19px;font-weight:600}
-  .svc p{font-size:14px;line-height:1.4;opacity:.72}
 
   /* Selected work: one quiet row of filters, lighter cards */
   .filters{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:calc(-1 * var(--g));padding-inline:var(--g);-webkit-mask-image:linear-gradient(90deg,#000 88%,transparent);mask-image:linear-gradient(90deg,#000 88%,transparent)}
@@ -357,4 +357,41 @@ dialog .cta--wa{background:#1f8f4e!important;border-color:#1f8f4e!important}
   .case__tags li,.case__tags li:first-child{background:none;color:inherit;padding:0;font-size:13px;opacity:.6}
   .case__tags li+li::before{content:"·";margin-right:6px}
   .case__flag{font-size:11px;font-weight:560;padding:.32em .7em}
+}
+
+.case__short,.case__note{display:none}
+
+/* ===== phones and small tablets: services two to a row, the work as app icons, four to a row */
+@media(max-width:900px){
+  .svcs{grid-template-columns:1fr 1fr;gap:10px;margin-top:26px}
+  .svc,.svc--web{grid-column:auto;min-height:220px;padding:14px;border-radius:20px}
+  .svc--ai{grid-column:1/-1;min-height:196px;padding:16px}
+  .svc__icon{width:38px;height:38px;border-radius:11px;margin-bottom:12px}
+  .svc h3{font-size:clamp(17px,4.7vw,24px)}
+  .svc--ai h3{font-size:clamp(21px,5.8vw,28px)}
+  .svc p{font-size:13.5px;line-height:1.35;margin:5px 0 12px}
+  .svc--ai p{font-size:15px;max-width:min(14.5em,54vw)}
+  .svc__go{width:34px;height:34px;font-size:14px}
+  .svc .svc__shape,.svc.svc--web .svc__shape{width:104px;right:-20px;bottom:-22px}
+  .svc.svc--ai .svc__shape{width:clamp(130px,41vw,172px);right:-32px;bottom:-26px}
+  .svc.svc--apps .svc__shape{width:64px;right:2px;bottom:-34px}
+  .svc.svc--systems .svc__shape{width:80px;right:-12px;bottom:-14px}
+
+  .cases[data-cases]{grid-template-columns:repeat(4,minmax(0,1fr));gap:20px clamp(10px,3.2vw,26px);margin:22px 0 0}
+  .cases[data-cases] .case{border-radius:24%/20%;text-align:center;box-shadow:none;background:none}
+  .cases[data-cases] .frame{aspect-ratio:1;border-radius:23%;box-shadow:0 0 0 1px #0b0b0c1a,0 6px 14px -6px #0b0b0c59}
+  .cases[data-cases] :is(.case__logo,.case__flag,.case__client,.case__tags,.case>p,.case__full){display:none}
+  .cases[data-cases] h3{display:block;margin:9px -4px 0;font-size:clamp(11.5px,3.15vw,17px);font-weight:560;line-height:1.16;letter-spacing:-.02em;text-wrap:balance}
+  .cases[data-cases] :is(.case__short,.case__note){display:block}
+  .cases[data-cases] .case__note{margin-top:2px;font-size:max(11px,1.7vw);opacity:.66}
+  .cases[data-cases] .case:active .frame{transform:scale(.94)}
+}
+@media(min-width:600px) and (max-width:900px){
+  .svc,.svc--web{min-height:240px;padding:20px}
+  .svc p,.svc--ai p{font-size:16px}
+  .svc:not(.svc--ai) p{max-width:11.5em}
+  .svc.svc--brand .svc__shape{width:140px}
+  .svc.svc--web .svc__shape{width:170px}
+  .svc.svc--apps .svc__shape{width:112px}.svc.svc--systems .svc__shape{width:140px}
+  .svc.svc--ai .svc__shape{width:240px;right:10px;bottom:-40px}
 }

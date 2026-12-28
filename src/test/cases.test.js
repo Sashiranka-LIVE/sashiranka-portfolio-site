@@ -59,6 +59,23 @@ describe('Selected work on the home page', () => {
     for (const i of imgs) expect(existsSync(file(i.getAttribute('src')))).toBe(true);
     expect($('#work .case__logo--word').textContent.trim()).toBe('Overdue');
   });
+  test('phones get an app icon for every work, and concepts still say so under the name', () => {
+    loadPage();
+    const src = $$('#work .case source[media="(max-width:900px)"]').map((e) => e.getAttribute('srcset'));
+    expect(src).toEqual(WORKS.map((w) => `/home/icons/${w.slug}.webp`));
+    for (const f of src) expect(existsSync(file(f)), f).toBe(true);
+    expect($$('#work .case__note').map((n) => n.textContent)).toEqual(['Concept', 'Concept']);
+    expect($('#work .case__short').textContent).toBe('Nestora');
+  });
+  test('a service card for every category, AI first, each with its own shape and page', () => {
+    loadPage();
+    const cards = $$('#services .svc');
+    expect(cards.map((c) => c.dataset.cat)).toEqual(['ai', 'web', 'apps', 'systems', 'brand']);
+    for (const c of cards) {
+      expect(existsSync(file(c.querySelector('.svc__shape').getAttribute('src')))).toBe(true);
+      expect(c.getAttribute('href')).toMatch(/^\/services\//);
+    }
+  });
   test('the category buttons filter the cards; AI shows a note while it has no work', () => {
     loadPage();
     initWorkFilter();

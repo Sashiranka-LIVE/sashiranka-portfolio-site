@@ -123,7 +123,7 @@ export function renderPage(html, { brand, root = process.cwd(), preview = false 
   const blocks = {
     'services:cards': () => servicesCards(),
     'work:filters': () => workFilters(),
-    'work:cards': () => workCards(),
+    'work:cards': () => workCards(undefined, { icons: true }),
     'work:systems': () => workCards((w) => w.cat === 'systems' || w.also.includes('systems')),
     trust: () => trustStrip({ preview }),
     testimonials: () => testimonials({ preview }),

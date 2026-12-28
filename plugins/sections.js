@@ -36,13 +36,26 @@ export function applyNeeds(html, brand, preview) {
   return html.replace(/<!--\s*needs:([\w-]+)\s*-->([\s\S]*?)<!--\s*\/needs:\1\s*-->/g, (_, key, body) => (preview || has(key, brand) ? body : ''));
 }
 
+// one small line icon per service, on the coloured tile of its card
+const SERVICE_ICONS = {
+  ai: '<path d="m8 7-5 5 5 5m8-10 5 5-5 5M14 4l-4 16"/>',
+  web: '<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c5 5.5 5 12.5 0 18M12 3c-5 5.5-5 12.5 0 18"/>',
+  apps: '<rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M10.5 18.5h3"/>',
+  systems: '<path d="M5 2.5v19l2.300-1.700 2.400 1.700 2.300-1.700 2.300 1.700 2.400-1.700 2.300 1.700v-19zM9 8h6m-6 5h6"/>',
+  brand: '<path d="m9.5 13.5 9-10c1.200-1.200 3.200.8 2 2l-10 9M9.5 13.5c-3 0-4 1.800-4 4 0 1.5-1 2.5-2.5 3 5 1.5 8.5-.5 8.5-4.5 0-1-1-2.5-2-2.5z"/>',
+};
+// each shape's own size, width and height
+const SHAPES = { ai: [543, 560], web: [559, 560], apps: [332, 560], systems: [438, 560], brand: [540, 560] };
+// AI & software leads: on phones it is the wide card
+const SERVICE_ORDER = ['ai', 'web', 'apps', 'systems', 'brand'];
+
 export function servicesCards() {
-  const count = (id) => WORKS.filter((w) => w.cat === id || w.also.includes(id)).length;
-  return CATEGORIES.map((c, i) => `<a class="svc" href="${c.href}" data-cat="${c.id}">
-          <span class="svc__no">${String(i + 1).padStart(2, '0')}</span>
-          <h3>${esc(c.name)} ${RIGHT}</h3>
+  return SERVICE_ORDER.map((id) => CATEGORIES.find((c) => c.id === id)).map((c) => `<a class="svc svc--${c.id}" href="${c.href}" data-cat="${c.id}">
+          <img class="svc__shape" src="/home/shapes/${c.id}.webp" alt="" width="${SHAPES[c.id][0]}" height="${SHAPES[c.id][1]}" loading="lazy" decoding="async" />
+          <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true">${SERVICE_ICONS[c.id]}</svg></span>
+          <h3>${esc(c.name)}</h3>
           <p>${esc(c.blurb)}</p>
-          <span class="svc__count">${count(c.id) ? `${count(c.id)} ${count(c.id) === 1 ? 'project' : 'projects'}` : 'Services'}</span>
+          <span class="svc__go">${RIGHT}</span>
         </a>`).join('\n        ');
 }
 
@@ -51,23 +64,27 @@ export function workFilters() {
   return [btn('all', 'All work'), ...CATEGORIES.map((c) => btn(c.id, c.name))].join('');
 }
 
-function card(w) {
+function card(w, icons) {
   const m = w.media;
   const flag = w.concept ? '<span class="case__flag">Concept</span>' : w.case ? '<span class="case__flag case__flag--study">Case study</span>' : '';
   const logo = m.logo
     ? `<span class="case__logo${m.logo.wide ? ' case__logo--wide' : ''}"><img src="${m.logo.src}" alt="${esc(m.logo.alt)}" width="${m.logo.w}" height="${m.logo.h}" loading="lazy" decoding="async" /></span>`
     : m.word ? `<span class="case__logo case__logo--word">${esc(m.word)}<i aria-hidden="true"></i></span>` : '';
+  const img = `<img src="${m.card}" alt="${esc(m.alt)}" width="720" height="720" loading="lazy" decoding="async" />`;
+  const pic = `<picture><source media="(max-width:900px)" srcset="/home/icons/${w.slug}.webp" />${img}</picture>`;
+  const name = icons && w.short ? `<span class="case__full">${esc(w.name)}</span><span class="case__short">${esc(w.short)}</span>` : esc(w.name);
   const tags = [categoryName(w.cat), w.platform].map((t) => `<li>${esc(t)}</li>`).join('');
   return `<a class="case" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
-          <div class="frame"><img src="${m.card}" alt="${esc(m.alt)}" width="720" height="720" loading="lazy" decoding="async" />${logo}${flag}</div>
+          <div class="frame">${icons ? pic : img}${logo}${flag}</div>
           <p class="case__client">${esc(w.client)}${w.kind && w.kind !== w.client ? ` · ${esc(w.kind)}` : ''}</p>
-          <h3>${esc(w.name)} ${ARR}</h3>
+          <h3>${name} ${ARR}</h3>${icons && w.concept ? '<span class="case__note">Concept</span>' : ''}
           <p>${esc(w.result)}</p>
           <ul class="case__tags" aria-label="Category and platform">${tags}</ul>
         </a>`;
 }
 
-export const workCards = (filter = () => true) => WORKS.filter(filter).map(card).join('\n        ');
+/** icons: on phones each work is an app icon, four in a row (home page only). */
+export const workCards = (filter = () => true, { icons = false } = {}) => WORKS.filter(filter).map((w) => card(w, icons)).join('\n        ');
 
 export function trustStrip({ preview }) {
   const logos = CLIENT_LOGOS.map((l) => `<li><img src="${l.src}" alt="${esc(l.alt)}" width="${l.w}" height="${l.h}" loading="lazy" decoding="async" /></li>`).join('');

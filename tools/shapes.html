@@ -1,0 +1,76 @@
+<!doctype html><!-- The 3D shapes on the home page's service cards. Serve the repo root (python3 -m http.server), open this page and run shot("ai") etc. for a transparent PNG; the site uses 560 px WebP copies in public/home/shapes/. -->
+<script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script>
+<script type="module">
+import * as T from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+const S = 720, BLUE = '#0a2bee', ORANGE = '#ff5a08', BONE = '#e3d9c4', INK = '#0b0b0c', PAPER = '#fbf4e2';
+const r = new T.WebGLRenderer({ antialias: true, alpha: true, preserveDrawingBuffer: true });
+r.setSize(S, S); r.setClearColor(0, 0); r.toneMapping = T.NoToneMapping;
+const env = new T.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture;
+const mat = (c, o = {}) => new T.MeshPhysicalMaterial({ color: c, roughness: 0.34, clearcoat: 0.55, clearcoatRoughness: 0.25, envMapIntensity: 0.3, ...o });
+const box = (w, h, d, rad, c, o) => new T.Mesh(new RoundedBoxGeometry(w, h, d, 8, rad), mat(c, o));
+const at = (m, x, y, z) => (m.position.set(x, y, z), m);
+// a flat rounded plate, for screens and the things on them
+const plate = (w, h, rad, c, d = 0.04) => {
+  const s = new T.Shape(), x = -w / 2, y = -h / 2, q = Math.min(rad, w / 2, h / 2);
+  s.moveTo(x + q, y); s.lineTo(x + w - q, y); s.absarc(x + w - q, y + q, q, -Math.PI / 2, 0); s.lineTo(x + w, y + h - q); s.absarc(x + w - q, y + h - q, q, 0, Math.PI / 2);
+  s.lineTo(x + q, y + h); s.absarc(x + q, y + h - q, q, Math.PI / 2, Math.PI); s.lineTo(x, y + q); s.absarc(x + q, y + q, q, Math.PI, Math.PI * 1.5);
+  return new T.Mesh(new T.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelSize: 0.012, bevelThickness: 0.012, bevelSegments: 3, curveSegments: 20 }), mat(c));
+};
+const make = {
+  // AI & software: the strands of the portrait, tied into a knot
+  ai(g) {
+    const N = 3, cols = [BLUE, ORANGE, BONE];
+    for (let k = 0; k < N; k++) {
+      const a0 = (k / N) * Math.PI * 2, pts = [];
+      for (let i = 0; i < 260; i++) {
+        const t = (i / 260) * Math.PI * 2, R = 1.02 + 0.36 * Math.cos(3 * t), z = 0.36 * Math.sin(3 * t), f = 2 * t + a0, e = 0.2;
+        pts.push(new T.Vector3((R + e * Math.cos(f)) * Math.cos(2 * t), (R + e * Math.cos(f)) * Math.sin(2 * t), z + e * Math.sin(f)));
+      }
+      g.add(new T.Mesh(new T.TubeGeometry(new T.CatmullRomCurve3(pts, true), 700, 0.165, 24, true), mat(cols[k])));
+    }
+    g.rotation.set(-0.5, 0.45, 0.2); g.scale.setScalar(1.02);
+  },
+  // Websites & web stores: a browser window with a page in it
+  web(g) {
+    g.add(box(2.7, 2.05, 0.26, 0.12, ORANGE));
+    g.add(at(plate(2.42, 1.46, 0.1, PAPER), 0, -0.16, 0.13));
+    [-1.1, -0.92, -0.74].forEach((x) => { const d = new T.Mesh(new T.SphereGeometry(0.058, 24, 16), mat(PAPER)); g.add(at(d, x, 0.8, 0.14)); });
+    g.add(at(plate(1.02, 1.14, 0.09, BLUE, 0.1), -0.55, -0.16, 0.18));
+    g.add(at(plate(0.95, 0.5, 0.09, ORANGE, 0.1), 0.58, 0.16, 0.18));
+    g.add(at(plate(0.95, 0.5, 0.09, INK, 0.1), 0.58, -0.48, 0.18));
+    g.rotation.set(-0.28, -0.52, 0.16);
+  },
+  // Mobile apps: a phone with app tiles
+  apps(g) {
+    g.add(box(1.5, 2.95, 0.26, 0.125, INK)); g.add(at(plate(1.34, 2.78, 0.2, PAPER, 0.02), 0, 0, 0.125));
+    const c = [ORANGE, BLUE, INK, BONE, BLUE, ORANGE];
+    c.forEach((k, i) => g.add(at(plate(0.5, 0.5, 0.13, k, 0.12), i % 2 ? 0.31 : -0.31, 0.78 - Math.floor(i / 2) * 0.64, 0.15)));
+    g.add(at(plate(1.12, 0.26, 0.13, INK, 0.08), 0, -1.1, 0.15));
+    g.rotation.set(-0.3, -0.55, 0.24); g.scale.setScalar(0.94);
+  },
+  // Business systems: a bill coming out of the counter printer
+  systems(g) {
+    g.add(at(box(2.1, 1.05, 1.5, 0.2, BLUE), 0, -0.75, 0)); g.add(at(box(1.6, 0.09, 0.34, 0.04, INK), 0, -0.24, 0.05));
+    const b = new T.Group(); b.add(plate(1.3, 1.7, 0.05, PAPER, 0.03));
+    [0.6, 0.38, 0.16].forEach((y, i) => { b.add(at(plate(0.62 - i * 0.1, 0.075, 0.035, INK, 0.02), -0.2 - i * 0.05, y, 0.04)); b.add(at(plate(0.2, 0.075, 0.035, INK, 0.02), 0.42, y, 0.04)); });
+    b.add(at(plate(1.04, 0.24, 0.06, ORANGE, 0.03), 0, -0.2, 0.04)); b.position.set(0, 0.5, 0.05); b.rotation.x = -0.12; g.add(b);
+    g.add(at(new T.Mesh(new T.SphereGeometry(0.1, 24, 16), mat(ORANGE)), 0.72, -0.62, 0.74));
+    g.rotation.set(0.32, -0.6, 0); g.scale.setScalar(1.05); g.position.y = -0.05;
+  },
+  // Branding & design: the palette as a ring
+  brand(g) {
+    const c = [ORANGE, BLUE, BONE, INK], n = c.length, gap = 0.0;
+    c.forEach((k, i) => { const m = new T.Mesh(new T.TorusGeometry(1.08, 0.42, 48, 60, (Math.PI * 2) / n - gap), mat(k)); m.rotation.z = (i / n) * Math.PI * 2 + 0.5; g.add(m); });
+    g.rotation.set(-0.45, -0.5, 0);
+  },
+};
+window.shot = (name) => {
+  const s = new T.Scene(), g = new T.Group(); s.environment = env; make[name](g); s.add(g);
+  const k = new T.DirectionalLight('#fff', 1.5); k.position.set(-3, 5, 5); s.add(k, new T.AmbientLight('#fff', 0.22));
+  const cam = new T.PerspectiveCamera(26, 1, 0.1, 50); cam.position.set(0, 0, 8.4);
+  r.render(s, cam); return r.domElement.toDataURL('image/png');
+};
+window.names = Object.keys(make); document.body.dataset.ready = 1;
+</script>

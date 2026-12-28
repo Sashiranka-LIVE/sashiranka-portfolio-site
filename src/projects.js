@@ -7,16 +7,17 @@
 //    A null shows as a loud TODO in the preview build and is left out of the live site.
 
 export const CATEGORIES = [
-  { id: 'web', name: 'Websites & web stores', blurb: 'Business websites and online stores your customers enjoy using.', href: '/services/websites/' },
-  { id: 'apps', name: 'Mobile apps', blurb: 'Android apps made for the way a shop, gym or workshop runs.', href: '/services/apps/' },
-  { id: 'systems', name: 'Business systems', blurb: 'POS, billing, invoices, documents and certificates, done in a few taps.', href: '/services/systems/' },
-  { id: 'brand', name: 'Branding & design', blurb: 'Logos, brand kits, posters and social media in one look.', href: '/services/branding/' },
-  { id: 'ai', name: 'AI & software', blurb: 'Chatbots, AI web apps and dashboards for everyday work.', href: '/services/ai/' },
+  { id: 'web', name: 'Websites & web stores', blurb: 'Business sites and online shops.', href: '/services/websites/' },
+  { id: 'apps', name: 'Mobile apps', blurb: 'Android apps for shops, gyms and workshops.', href: '/services/apps/' },
+  { id: 'systems', name: 'Business systems', blurb: 'POS, billing, invoices and documents.', href: '/services/systems/' },
+  { id: 'brand', name: 'Branding & design', blurb: 'Logos, brand kits and posters.', href: '/services/branding/' },
+  { id: 'ai', name: 'AI & software', blurb: 'Chatbots, AI tools and dashboards that take routine work off your team.', href: '/services/ai/' },
 ];
 
 export const categoryName = (id) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
 
 // cat: the main category; also: up to two more filters it shows under.
+// On phones the home page shows each work as an app icon, /home/icons/<slug>.webp, over its name (`short`, if the name is long).
 // media: { card } for the home card (a still: no video plays on the home page). case: a case study page exists at /projects/<slug>/.
 export const WORKS = [
   {
@@ -96,7 +97,7 @@ export const WORKS = [
     },
   },
   {
-    slug: 'nestora', name: 'Nestora Home Appliances', client: 'Nestora', kind: 'Home appliance store',
+    slug: 'nestora', name: 'Nestora Home Appliances', short: 'Nestora', client: 'Nestora', kind: 'Home appliance store',
     result: 'An online store for appliances, furniture and electronics, with its own admin page.',
     cat: 'web', also: [], platform: 'Web', href: 'https://retail.nestora-21x.pages.dev/',
     media: { card: '/home/nestora-800.webp', alt: 'Nestora Home Appliances web store' },
