@@ -17,7 +17,7 @@ export const BRAND = {
   founded: 'September 2024',
   logo: null,
   signature: '/brand/sd-sign.svg',
-  ogImage: '/og.png',
+  ogImage: '/share-2027.jpg',
   site: 'https://sashiranka.me/',
   email: 'sashirankafernando@gmail.com',
   github: 'https://github.com/Sashiranka-LIVE',

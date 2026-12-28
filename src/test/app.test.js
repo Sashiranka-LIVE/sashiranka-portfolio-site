@@ -56,7 +56,7 @@ describe('page structure', () => {
     expect($('meta[property="og:image"]').getAttribute('content')).toBe('https://sashiranka.me/share-2027.jpg');
     expect($('meta[property="og:title"]').getAttribute('content')).toContain('Sashiranka');
     expect($('meta[name="twitter:card"]').getAttribute('content')).toBe('summary_large_image');
-    expect($('link[rel="icon"][href="/favicon.svg"]')).not.toBeNull();
+    expect($('link[rel="icon"][href="/favicon.svg?v=2"]')).not.toBeNull();
     expect($('link[rel="apple-touch-icon"]')).not.toBeNull();
   });
 
