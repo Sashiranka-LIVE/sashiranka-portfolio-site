@@ -56,13 +56,13 @@ export function centre(L) {
   const row = (x, end, dy, w) => ({ x: x * W, y: end.y + dy * W, w: w * W });
   const leave = (sec, d) => ({ x: 0.98 * W, y: sec.y + sec.h - d * W, w: 0.025 * W });
   const { ai, branding: br, work: wo, web: we, ends } = L, hb = L.hero.y + L.hero.h;
-  const me = L.people?.me;
+  const { trunk: tr, photo } = L.people ?? {};
   if (L.mobile) return [
     at(1230, 560, 60), at(1300, 760, 60), { x: 0.9 * W, y: L.art.y + ART.h * L.art.k + 10, w: 0.07 * W }, { x: 0.965 * W, y: hb - 0.42 * W, w: 0.05 * W }, { x: 0.9 * W, y: hb, w: 0.07 * W },
     row(0.6, ends.ai, -0.34, 0.12), row(0.95, ends.ai, -0.1, 0.05), row(0.982, ends.ai, 0.16, 0.022), leave(ai, 0.12),
     row(0.6, ends.branding, -0.48, 0.12), row(0.965, ends.branding, -0.2, 0.04), p(0.985, br, 0.5, 0.022), leave(br, 0.12),
     row(0.64, ends.work, -0.24, 0.11), row(0.965, ends.work, -0.04, 0.045), p(0.985, wo, 0.5, 0.022), leave(wo, 0.12),
-    row(0.56, ends.web, -0.47, 0.12), row(0.97, ends.web, -0.22, 0.035), ...(me ? [{ x: 0.985 * W, y: (ends.web.y + me.top) / 2, w: 0.022 * W }, { x: 0.965 * W, y: me.top - 0.02 * W, w: 0.025 * W }, { x: me.right - 0.03 * W, y: me.y - 0.06 * W, w: 0.04 * W }, { x: me.x, y: me.y, w: 0.02 * W }]
+    row(0.56, ends.web, -0.47, 0.12), row(0.97, ends.web, -0.22, 0.035), ...(tr ? [{ x: 0.985 * W, y: (ends.web.y + photo.top) / 2, w: 0.022 * W }, { x: 0.975 * W, y: (photo.top + tr.y) / 2, w: 0.02 * W }, tr]
       : [p(0.985, we, 0.4, 0.022), leave(we, 0.42), { x: 0.72 * W, y: L.foot - 0.06 * W, w: 0.1 * W }, { x: 0.6 * W, y: L.foot + 60, w: 0.12 * W }]),
   ];
   return [
@@ -70,7 +70,7 @@ export function centre(L) {
     p(0.79, ai, 0.17, 0.06), p(0.6, ai, 0.24, 0.07), p(0.57, ai, 0.42, 0.08), p(0.76, ai, 0.5, 0.09), p(0.93, ai, 0.6, 0.06), p(0.83, ai, 0.79, 0.08), p(0.62, ai, 0.93, 0.07),
     row(0.7, ends.branding, -0.035, 0.05), row(0.93, ends.branding, 0.01, 0.045), p(0.86, br, 0.6, 0.05), p(0.6, br, 0.985, 0.06),
     row(0.66, ends.work, -0.02, 0.055), row(0.92, ends.work, 0.0, 0.045), p(0.84, wo, 0.55, 0.04), { x: 0.83 * W, y: wo.y + wo.h - 0.1 * W, w: 0.045 * W }, { x: 0.63 * W, y: wo.y + wo.h + 0.02 * W, w: 0.06 * W },
-    row(0.7, ends.web, -0.05, 0.055), ...(me ? [row(0.885, ends.web, -0.005, 0.03), { x: Math.min(0.9 * W, me.right + 0.12 * W), y: me.y - 0.03 * W, w: 0.03 * W }, { x: me.right - 0.02 * W, y: me.y + 0.02 * W, w: 0.018 * W }, { x: me.x, y: me.y, w: 0.012 * W }]
+    row(0.7, ends.web, -0.05, 0.055), ...(tr ? [row(0.9, ends.web, 0.0, 0.035), { x: (tr.x + 0.93 * W) / 2, y: photo.top + 0.35 * (tr.y - photo.top), w: 0.03 * W }, tr]
       : [row(0.94, ends.web, 0.015, 0.045), p(0.8, we, 0.6, 0.05), { x: 0.6 * W, y: L.foot - 0.05 * W, w: 0.09 * W }, { x: 0.42 * W, y: L.foot + 80, w: 0.12 * W }]),
   ];
 }
@@ -97,15 +97,15 @@ function finer(pts, keep, by = 6) {
 export function plan(L) {
   const u = L.mobile ? L.W / 700 : L.W / 1440, mid = bend(measure(soften(curve(centre(L), L.mobile ? 6 : 9), L.mobile ? 7 : 14))), strands = [], gaps = [];
   const n = L.mobile ? 5 : 8, total = mid.at(-1).s;
-  // on the last stretch to him the bundle grows finer, to match the six thin strands that go on
-  const calm = (s) => (L.people ? 1 - 0.5 * Math.min(1, Math.max(0, (s - total + 620 * u) / (520 * u))) : 1);
+  // before the bundle opens towards the team it grows finer, down to the thin strands that go on
+  const slim = (L.mobile ? 4.2 : 4.8) * u, fine = (s) => { const t = L.people ? Math.min(1, Math.max(0, (s - total + 620 * u) / (600 * u))) : 0; return t * t * (3 - 2 * t); };
   for (let i = 0; i < n; i++) {
     const a = noise(i) * 6.28, f1 = 0.0026 + 0.0016 * noise(i + 20), f2 = 0.0062 + 0.003 * noise(i + 40), lane = (i / (n - 1) - 0.5) * 1.15, r = (L.mobile ? 7.5 : 11) * u * (0.8 + 0.85 * noise(i + 60));
     const pts = measure(soften(mid.map((p) => {
       const s = p.s / u, free = p.w * (0.62 * Math.sin(s * f1 + a) + 0.2 * Math.sin(s * f2 + a * 2) + lane * 0.5);
       const o = free * p.k > 0 ? Math.sign(free) * Math.min(Math.abs(free), 0.62 / Math.max(1e-6, Math.abs(p.k))) : free; // on the inside of a bend there is only so much room
       return { x: p.x + p.nx * o, y: p.y + p.ny * o, at: p.s };
-    }), L.mobile ? 8 : 15, 4)).map((p) => ({ ...p, s: p.at, r: r * calm(p.at), sway: Math.min(1, p.at / (260 * u)) }));
+    }), L.mobile ? 8 : 15, 4)).map((p) => ({ ...p, s: p.at, r: r + (slim - r) * fine(p.at), sway: Math.min(1, p.at / (260 * u)) }));
     strands.push({ pts, r, kin: KIN[i], id: i });
   }
   // a few strands stop and start again where the bundle opens widest in the AI section: the synapse
@@ -133,11 +133,23 @@ export function plan(L) {
   });
   // how far down the page the front has got, for every distance along the bundle
   let low = -1e9; const reach = mid.map((p) => ({ s: p.s, y: (low = Math.max(low, p.y)) }));
-  // the bundle has reached him: from behind him one strand goes on to every head of the team
-  L.people?.ways.forEach((way, i) => {
-    const r = (L.mobile ? 4.2 : 4.6) * u, line = measure(soften(curve(way.map((p) => ({ ...p, w: 0 })), 5), L.mobile ? 5 : 14, 2), total), end = line.at(-1).s;
-    strands.push({ pts: line.map((p) => ({ ...p, r, sway: 0.5 * Math.min(1, (p.s - total) / (200 * u), (end - p.s) / (240 * u)) })), r, kin: [BLUE, ORANGE, BLUE, BONE, BLUE, ORANGE][i], id: 60 + i, head: i });
-  });
+  // the team: the bundle's own strands go on, one behind every head
+  if (L.people) {
+    const { order, ways } = L.people, ends = strands.filter((st) => !st.title && st.pts.at(-1).s > total - 1);
+    const spare = ends.length > 6 ? ends.splice(4, 1).concat(ends.splice(2, 1)) : [];
+    for (const st of spare) st.pts = st.pts.map((p) => ({ ...p, r: p.r * (1 - fine(p.s)) })); // these two thin out inside the bundle
+    ends.sort((a, b) => a.pts.at(-1).x - b.pts.at(-1).x);
+    while (ends.length < 6) { // phones have five: the outermost divides
+      const st = ends.at(-1), from = st.pts.filter((p) => p.s > total - 260 * u), twin = { ...st, kin: st.kin === ORANGE ? BLUE : ORANGE, id: st.id + 60, pts: from.map((p, i) => ({ ...p, r: p.r * Math.min(1, i / (from.length * 0.6)) })) };
+      strands.unshift(twin); ends.push(twin);
+    }
+    ends.forEach((st, k) => {
+      const own = st.pts, reach_ = Math.min(own.length - 1, L.mobile ? 14 : 24), a = own.slice(0, -reach_), lead = own.slice(-reach_).filter((_, i) => i % 8 === 0).slice(0, -1);
+      const from = a.at(-1), on = measure(soften(curve([from, ...lead, ...ways[order[k]]].map((p) => ({ x: p.x, y: p.y, w: 0 })), 5), L.mobile ? 6 : 16, 2), from.s), end = on.at(-1).s;
+      st.pts = [...a.slice(0, -1), ...on.map((p) => ({ ...p, r: from.r + (slim - from.r) * Math.min(1, (p.s - from.s) / (160 * u)), sway: Math.min(1 - 0.5 * Math.min(1, (p.s - from.s) / (300 * u)), (end - p.s) / (240 * u)) }))];
+      st.head = order[k];
+    });
+  }
   if (L.people) {
     const far = Math.max(...strands.filter((s) => s.head != null).map((s) => s.pts.at(-1).s)), y0 = low, y1 = Math.max(y0 + 1, ...L.people.ways.map((w) => w.at(-1).y));
     for (let k = 1; k <= 40; k++) reach.push({ s: total + ((far - total) * k) / 40, y: y0 + ((y1 - y0) * k) / 40 });

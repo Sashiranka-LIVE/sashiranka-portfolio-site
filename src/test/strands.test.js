@@ -34,21 +34,17 @@ describe.each([['desktop', page(1440, false)], ['phone', page(390, true)]])('whe
   });
 });
 
-describe.each([['desktop', page(1440, false)], ['phone', page(390, true)]])('the strands meet the people: %s', (_, L) => {
-  const m = L.mobile, y = L.ends.web.y, me = m ? { x: 21, y: y + 300, w: 320, h: 319 } : { x: 707, y: y + 80, w: 389, h: 388 };
-  const stage = m ? { x: 21, y: me.y + 460, w: 348, h: 303 } : { x: 54, y: me.y + 560, w: 1332, h: 339 };
+describe.each([['desktop', page(1440, false)], ['phone', page(390, true)]])('the strands meet the team: %s', (_, L) => {
+  const m = L.mobile, y = L.ends.web.y, me = m ? { x: 21, y: y + 300, w: 289, h: 288 } : { x: 707, y: y + 80, w: 389, h: 388 };
+  const stage = m ? { x: 21, y: me.y + 430, w: 348, h: 303 } : { x: 54, y: me.y + 560, w: 1332, h: 339 };
   const people = peopleOn(me, stage, m), P = plan({ ...L, people }), ways = P.strands.filter((s) => s.head != null);
-  test('the bundle ends behind his head, and one strand goes from there to each of the six heads', () => {
+  test('one strand of the bundle goes on to each of the six heads and ends hidden behind it', () => {
     for (const st of P.strands) for (const p of st.pts) for (const k of ['x', 'y', 'nx', 'ny', 's', 'r', 'sway']) expect(Number.isFinite(p[k])).toBe(true);
-    const tip = P.strands[0].pts.at(-1);
-    expect(Math.hypot(tip.x - people.me.x, tip.y - people.me.y)).toBeLessThan(0.1 * me.w);
-    expect(ways).toHaveLength(6);
-    for (const w of ways) {
-      const a = w.pts[0], b = w.pts.at(-1), h = people.heads[w.head];
-      expect(Math.hypot(a.x - people.me.x, a.y - people.me.y)).toBeLessThan(1);
-      expect(Math.hypot(b.x - h.x, b.y - h.y)).toBeLessThan(0.3 * people.size); // hidden behind the head
-      expect(a.s).toBeGreaterThanOrEqual(P.strands[0].pts.at(-1).s - 1); // it only starts once the bundle has reached him
-    }
+    expect(ways.map((w) => w.head).sort()).toEqual([0, 1, 2, 3, 4, 5]);
+    for (const w of ways) { const b = w.pts.at(-1), h = people.heads[w.head]; expect(Math.hypot(b.x - h.x, b.y - h.y)).toBeLessThan(0.3 * people.size); }
+  });
+  test('nothing touches the founder or his photo', () => {
+    for (const st of P.strands) for (const p of st.pts) if (p.y > me.y - 4 && p.y < me.y + me.h + 4) expect(p.x - p.r).toBeGreaterThan(me.x + me.w + (m ? 12 : 60));
   });
   test('they have all arrived once the heads are in view', () => {
     expect(frontAt(P.reach, stage.y + stage.h)).toBeGreaterThanOrEqual(Math.max(...ways.map((w) => w.pts.at(-1).s)) - 1);
