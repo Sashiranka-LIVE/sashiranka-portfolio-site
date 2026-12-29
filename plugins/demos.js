@@ -12,10 +12,10 @@ const PALM = '<path d="M47 118c0-34-2-52 6-76l5 2c-7 24-4 44-3 74z" fill="#5a2a1
 const tower = (x, y, w, h, a, b, c) => `<path d="M${x} ${y}l${w} ${w / 2}v${h}l-${w}-${w / 2}z" fill="${a}"/><path d="M${x + w} ${y + w / 2}l${w}-${w / 2}v${h}l-${w} ${w / 2}z" fill="${b}"/><path d="M${x} ${y}l${w}-${w / 2} ${w} ${w / 2}-${w} ${w / 2}z" fill="${c}"/>`;
 
 export const DEMOS = [
-  { name: 'Muhuda Villas', kind: 'Hotel', type: 'site', html: web('d-villa',
+  { name: 'Saltwind Villas', kind: 'Hotel', type: 'site', html: web('d-villa',
     l('sun', .5) + l('sea', 1, svg('0 0 200 60', '<path d="M0 14c30-12 50 8 90-2s70-8 110 2v46H0z" fill="#0a2bee"/><path d="M0 30c40-10 60 8 100 0s70-6 100 2v28H0z" fill="#04158a"/>'))
     + l('palm', 2.4, svg('0 0 100 120', PALM)) + l('t', 2, 'Wake up<br>by the sea') + l('card book', 3.6, '<b>Fri to Sun</b><em>Book</em>')) },
-  { name: 'Bathpath', kind: 'Food app', type: 'app', html: phone('d-food',
+  { name: 'ForkFox', kind: 'Food app', type: 'app', html: phone('d-food',
     l('t', 1, 'Rice &amp;<br>curry') + l('plate', 3, svg('0 0 120 120', PLATE)) + l('card price', 2, '<b>LKR 650</b><em>+</em>')) },
   { name: 'Lumo Lights', kind: 'Lamp store', type: 'store', html: web('d-lamp',
     l('glow', .4) + l('t', 1.4, 'Aura<br>lamp') + l('dots', 1.8, '<b></b><b></b><b></b>') + l('lamp', 3.4, svg('0 0 100 136', LAMP)) + l('card buy', 2.6, '<em>Add to cart</em>')) },
@@ -25,9 +25,9 @@ export const DEMOS = [
   { name: 'Arcline', kind: 'Architects', type: 'site', html: web('d-arch',
     l('t', 1.6, 'Quiet<br>lines') + l('town', 2.4, svg('0 0 150 150', tower(62, 52, 38, 74, '#d9d0bd', '#b9ae97', '#fffdf6') + tower(18, 84, 28, 42, '#ff7a35', '#c93f00', '#ffb48a') + tower(74, 102, 22, 24, '#2f49f2', '#04158a', '#8d9dff')))
     + l('card plan', 3.4, svg('0 0 60 44', '<path d="M4 4h52v36H4zM28 4v18H4m24 8v10m12-36v14h16" fill="none" stroke="#0b0b0c" stroke-width="3"/>'))) },
-  { name: 'Salli', kind: 'Savings app', type: 'app', html: phone('d-save',
+  { name: 'PiggyUp', kind: 'Savings app', type: 'app', html: phone('d-save',
     l('t', 1, '<small>Saved</small>LKR 48k') + l('dial', 2, svg('0 0 100 100', '<circle cx="50" cy="50" r="38" fill="none" stroke="#ffffff2e" stroke-width="13"/><circle cx="50" cy="50" r="38" fill="none" stroke="#ff5a08" stroke-width="13" stroke-linecap="round" stroke-dasharray="172 239" transform="rotate(-90 50 50)"/><text x="50" y="59" text-anchor="middle" font-size="25" font-weight="700" fill="#fff">72%</text>'))
     + l('coin', 4) + l('coin coin2', 3) + l('card goal', 2.8, '<b>New bike</b>')) },
-  { name: 'Kopi House', kind: 'Coffee store', type: 'store', html: web('d-kopi',
+  { name: 'Ember & Bean', kind: 'Coffee store', type: 'store', html: web('d-kopi',
     l('disc', .6) + l('t', 1.6, 'Dark<br>roast') + l('bag', 3.2, svg('0 0 100 128', BAG)) + l('card cost', 2.6, '<b>LKR 1,950</b>')) },
 ];
