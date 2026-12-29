@@ -17,7 +17,7 @@ export const CATEGORIES = [
 export const categoryName = (id) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
 
 // cat: the main category; also: up to two more filters it shows under.
-// The home page shows each work as an app icon, /home/icons/<slug>.webp, over its name (`short`, if the name is long).
+// The home page shows each work as a soft card with its app icon, /home/icons/<slug>.webp, and its name (`short`, if the name is long).
 // media: { card } for the home card (a still: no video plays on the home page). case: a case study page exists at /projects/<slug>/.
 export const WORKS = [
   {

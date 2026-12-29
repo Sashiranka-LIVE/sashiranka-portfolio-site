@@ -4,7 +4,7 @@
 //  - every <mark class="todo" data-todo="..."> is listed when building, so placeholders never ship unnoticed
 import { existsSync, readdirSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { applyNeeds, caseBody, packages, processSteps, servicesCards, testimonials, trustStrip, whatsapp, workCards, workFilters, workIcons } from './sections.js';
+import { applyNeeds, caseBody, packages, processSteps, servicesCards, testimonials, trustStrip, whatsapp, workCards, workFilters, workSoftCards } from './sections.js';
 
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -123,7 +123,7 @@ export function renderPage(html, { brand, root = process.cwd(), preview = false 
   const blocks = {
     'services:cards': () => servicesCards(),
     'work:filters': () => workFilters(),
-    'work:cards': () => workIcons(),
+    'work:cards': () => workSoftCards(),
     'work:systems': () => workCards((w) => w.cat === 'systems' || w.also.includes('systems')),
     'work:apps': () => workCards((w) => w.cat === 'apps' || w.also.includes('apps')),
     'work:brand': () => workCards((w) => w.cat === 'brand' || w.also.includes('brand')),

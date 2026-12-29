@@ -84,16 +84,18 @@ function card(w) {
         </a>`;
 }
 
-/** The home page: each work is an app icon, four to a row, over its name. */
-function icon(w) {
-  return `<a class="case app" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
-          <img class="app__icon" src="/home/icons/${w.slug}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" />
+/** The home page: each work is a soft card like the services above it, in its category's colours, with its app icon in the corner. */
+function softCard(w) {
+  return `<a class="svc svc--${w.cat} work" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
+          <img class="work__logo" src="/home/icons/${w.slug}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" />
+          <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true">${SERVICE_ICONS[w.cat]}</svg></span>
           <h3>${esc(w.short || w.name)}</h3>
-          ${w.concept ? '<span class="app__note">Concept</span>' : `<span class="app__note app__kind">${esc(w.kind)}</span>`}
+          <p>${w.concept ? '<span class="work__concept">Concept</span> · ' : ''}${esc(w.kind)}</p>
+          <span class="svc__go">${NIB}</span>
         </a>`;
 }
 
-export const workIcons = () => WORKS.map(icon).join('\n        ');
+export const workSoftCards = () => WORKS.map(softCard).join('\n        ');
 export const workCards = (filter = () => true) => WORKS.filter(filter).map(card).join('\n        ');
 
 export function trustStrip({ preview }) {

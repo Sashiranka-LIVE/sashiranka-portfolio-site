@@ -50,7 +50,7 @@ describe('initReveal', () => {
     const seen = [];
     globalThis.IntersectionObserver = class { observe(el) { seen.push(el); } unobserve() {} };
     initReveal(document, { motion: true });
-    const cards = [...document.querySelectorAll('#work .case')];
+    const cards = [...document.querySelectorAll('#work .work')];
     expect(cards.length).toBeGreaterThan(4);
     for (const c of cards) expect(seen).toContain(c);
     expect(seen.some((el) => el.tagName === 'SECTION')).toBe(false);

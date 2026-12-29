@@ -41,23 +41,24 @@ describe('the work list (src/projects.js)', () => {
 });
 
 describe('Selected work on the home page', () => {
-  test('an app icon for every work, with its own image', () => {
+  test('a soft card for every work, like the services, with its own icon', () => {
     loadPage();
-    const cards = $$('#work .case');
+    const cards = $$('#work .svc.work');
     expect(cards).toHaveLength(WORKS.length);
-    const src = cards.map((c) => c.querySelector('.app__icon').getAttribute('src'));
+    const src = cards.map((c) => c.querySelector('.work__logo').getAttribute('src'));
     expect(src).toEqual(WORKS.map((w) => `/home/icons/${w.slug}.webp`));
     for (const f of src) expect(existsSync(file(f)), f).toBe(true);
+    expect(cards.every((c) => c.querySelector('.svc__go') && c.querySelector('.svc__icon'))).toBe(true);
     expect(cards[4].querySelector('h3').textContent).toBe('Nestora');
   });
   test('case studies go to their own page; concepts say so', () => {
     loadPage();
-    expect($$('#work .case[href^="/projects/"]').map((a) => a.getAttribute('href'))).toEqual(CASE_PAGES.map((p) => `/projects/${p}/`));
-    expect($$('#work .app__note').filter((f) => f.textContent === 'Concept')).toHaveLength(2);
+    expect($$('#work .work[href^="/projects/"]').map((a) => a.getAttribute('href'))).toEqual(CASE_PAGES.map((p) => `/projects/${p}/`));
+    expect($$('#work .work__concept')).toHaveLength(2);
   });
   test('Business systems keeps the full cards, with tags and logos', () => {
     loadPage('services/systems/index.html');
-    expect($$('.app')).toHaveLength(0);
+    expect($$('.work')).toHaveLength(0);
     expect($$('.case .case__tags').length).toBe(WORKS.filter((w) => w.cat === 'systems' || w.also.includes('systems')).length);
     expect($$('.case__logo img').map((i) => i.getAttribute('alt'))).toEqual(['Salt & Fade', 'Inspire College']);
     expect($('.case__logo--word').textContent.trim()).toBe('Overdue');
@@ -88,6 +89,20 @@ describe('Selected work on the home page', () => {
     click({ ctrlKey: true });
     expect(went.at(-1)).toBe(false);
   });
+  test('a work on its own site shows the press and still opens in a new tab', async () => {
+    loadPage();
+    const went = [];
+    initPress(document, { hold: 5, go: (h) => went.push(h), calm: false });
+    const c = $('#work .work[target="_blank"]');
+    let prevented;
+    window.addEventListener('click', (e) => { prevented = e.defaultPrevented; e.preventDefault(); }, { once: true });
+    c.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true }));
+    expect(prevented).toBe(false);
+    expect(c.classList.contains('pressed')).toBe(true);
+    await new Promise((r) => setTimeout(r, 25));
+    expect(c.classList.contains('pressed')).toBe(false);
+    expect(went).toEqual([]);
+  });
   test('every other button shows the press for a moment, even on a quick tap', async () => {
     loadPage();
     initSoftButtons(document, { hold: 20 });
@@ -100,7 +115,7 @@ describe('Selected work on the home page', () => {
   test('the category buttons filter the cards; AI shows a note while it has no work', () => {
     loadPage();
     initWorkFilter();
-    const visible = () => $$('#work .case').filter((c) => !c.hidden).length;
+    const visible = () => $$('#work .work').filter((c) => !c.hidden).length;
     $('[data-filter="systems"]').click();
     expect(visible()).toBe(WORKS.filter((w) => w.cat === 'systems' || w.also.includes('systems')).length);
     expect($('[data-filter="systems"]').getAttribute('aria-pressed')).toBe('true');

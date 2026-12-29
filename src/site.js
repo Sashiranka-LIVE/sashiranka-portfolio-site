@@ -152,7 +152,7 @@ export function filterCards(cards, cat) {
 
 export function initWorkFilter(doc = document) {
   const buttons = [...doc.querySelectorAll('[data-filter]')];
-  const cards = [...doc.querySelectorAll('[data-cases] .case')];
+  const cards = [...doc.querySelectorAll('[data-cases] [data-cats]')];
   const empty = doc.querySelector('[data-empty]');
   if (!buttons.length || !cards.length) return;
   const show = (cat) => {
@@ -165,7 +165,7 @@ export function initWorkFilter(doc = document) {
 }
 
 /**
- * Service cards: the button goes down with the finger, and stays down for a moment before the page changes,
+ * Service and work cards: the button goes down with the finger, and stays down for a moment before the page changes,
  * so a quick tap is felt too. New-tab clicks and reduced motion are left alone.
  */
 export function initPress(doc = document, { hold = 170, go = (href) => { location.href = href; }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
@@ -177,6 +177,10 @@ export function initPress(doc = document, { hold = 170, go = (href) => { locatio
     ['pointercancel', 'pointerleave', 'pointerup'].forEach((t) => c.addEventListener(t, () => { if (!leaving) up(c); }));
     c.addEventListener('click', (e) => {
       if (calm || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (c.target === '_blank') { // opens beside this page: the browser does it, the button comes back up by itself
+        c.classList.add('pressed'); setTimeout(() => up(c), hold);
+        return;
+      }
       e.preventDefault();
       if (leaving) return;
       leaving = true; c.classList.add('pressed');
@@ -190,7 +194,7 @@ export function initPress(doc = document, { hold = 170, go = (href) => { locatio
 
 /** Every other button: a quick tap still shows it going down, for `hold` ms at least. */
 export function initSoftButtons(doc = document, { hold = 150 } = {}) {
-  doc.querySelectorAll('.pill, .cta').forEach((b) => {
+  doc.querySelectorAll('.pill, .cta, .chip').forEach((b) => {
     let since = 0;
     b.addEventListener('pointerdown', (e) => { if (!e.button) { since = performance.now(); b.classList.add('pressed'); } });
     ['pointercancel', 'pointerleave', 'pointerup'].forEach((t) => b.addEventListener(t, () => setTimeout(() => b.classList.remove('pressed'), Math.max(0, hold - (performance.now() - since)))));
