@@ -4,7 +4,7 @@
 //  - every <mark class="todo" data-todo="..."> is listed when building, so placeholders never ship unnoticed
 import { existsSync, readdirSync, readFileSync, openSync, readSync, closeSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { applyNeeds, caseBody, packages, processSteps, servicesCards, testimonials, trustStrip, whatsapp, workCards, workFilters, workSoftCards } from './sections.js';
+import { applyNeeds, caseBody, packages, processSteps, servicesCards, teamCard, testimonials, trustStrip, whatsapp, workCards, workFilters, workSoftCards } from './sections.js';
 
 export const esc = (s) => String(s)
   .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -127,6 +127,7 @@ export function renderPage(html, { brand, root = process.cwd(), preview = false 
     'work:systems': () => workCards((w) => w.cat === 'systems' || w.also.includes('systems')),
     'work:apps': () => workCards((w) => w.cat === 'apps' || w.also.includes('apps')),
     'work:brand': () => workCards((w) => w.cat === 'brand' || w.also.includes('brand')),
+    team: () => teamCard({ preview }),
     trust: () => trustStrip({ preview }),
     testimonials: () => testimonials({ preview }),
     process: () => processSteps({ preview }),
@@ -137,7 +138,7 @@ export function renderPage(html, { brand, root = process.cwd(), preview = false 
     'whatsapp:quote': () => whatsapp(brand, { preview, cls: 'cta cta--wa', label: 'Send on WhatsApp' }),
   };
   out = out.replace(/<!--\s*(case):([\w-]+)\s*-->/g, (_, k, slug) => caseBody(slug, { preview, brand }))
-    .replace(/<!--\s*((?:services|work|packages|whatsapp):[\w-]+|trust|testimonials|process|whatsapp)\s*-->/g, (m, key) => (blocks[key] ? blocks[key]() : m))
+    .replace(/<!--\s*((?:services|work|packages|whatsapp):[\w-]+|trust|team|testimonials|process|whatsapp)\s*-->/g, (m, key) => (blocks[key] ? blocks[key]() : m))
     .replace(/<!--\s*gallery:(\w+)\s*-->/g, (_, kind) => galleryHtml(resolve(root, 'public/work', kind), { kind, base: `/work/${kind}/` }));
   out = injectFilm(injectBrand(out, brand), root);
   if (preview) {

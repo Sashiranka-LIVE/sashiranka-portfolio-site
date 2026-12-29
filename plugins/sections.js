@@ -5,6 +5,7 @@
 import { CATEGORIES, PRICES, PROCESS, TESTIMONIALS, CLIENT_LOGOS, WORK_TYPES, WORKS, caseStudies, categoryName, workHref } from '../src/projects.js';
 import { esc, todo } from './brand.js';
 import { DEMOS } from './demos.js';
+import { TEAM } from '../src/team.js';
 
 const ARR = '<svg aria-hidden="true"><use href="#arr"/></svg>';
 const RIGHT = '<svg aria-hidden="true"><use href="#right"/></svg>';
@@ -105,6 +106,27 @@ const demoCard = (d) => `<div class="svc svc--${typeOf(d).look} work demo" data-
 
 export const workSoftCards = () => [...WORKS.filter((w) => w.type).map(softCard), ...DEMOS.map(demoCard)].join('\n        ');
 export const workCards = (filter = () => true) => WORKS.filter(filter).map(card).join('\n        ');
+
+/** The studio's heads: one group picture, then a name under every face. */
+export function teamCard({ preview }) {
+  const one = (p) => {
+    if (!p.name) return `<li>${preview ? todo('Name and role of the fourth head (src/team.js)', 'Name?') : ''}</li>`;
+    const words = `<b>${esc(p.name)}</b><span>${esc(p.role)}</span>`;
+    return `<li>${p.href ? `<a ${linkAttrs(p.href)}>${words}</a>` : words}</li>`;
+  };
+  const names = TEAM.filter((p) => p.name).map((p) => p.name);
+  return `<div class="heads">
+          <div class="heads__stage">
+            <picture><source media="(max-width: 900px)" srcset="/home/team/heads-1.webp" width="1080" height="500" /><img class="heads__back" src="/home/team/heads-wide.webp" alt="Group portrait: ${esc(names.slice(0, -1).join(', '))} and ${esc(names.at(-1))}" width="2200" height="560" loading="lazy" decoding="async" /></picture>
+            <img class="heads__front" src="/home/team/heads-2.webp" alt="" width="1080" height="500" loading="lazy" decoding="async" />
+          </div>
+          <div class="heads__plate">
+            <h3>Directors &amp; Heads</h3>
+            <p>The people who lead every project at DEVELOGENZ.</p>
+            <ul>${TEAM.map(one).join('')}</ul>
+          </div>
+        </div>`;
+}
 
 export function trustStrip({ preview }) {
   const logos = CLIENT_LOGOS.map((l) => `<li><img src="${l.src}" alt="${esc(l.alt)}" width="${l.w}" height="${l.h}" loading="lazy" decoding="async" /></li>`).join('');

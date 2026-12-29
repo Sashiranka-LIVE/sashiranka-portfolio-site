@@ -26,12 +26,15 @@ describe('section looks', () => {
     expect(document.querySelector('main > .backdrop[data-cords]').getAttribute('aria-hidden')).toBe('true');
     expect(document.querySelector('main > section.paper, .crystal')).toBeNull();
   });
-  test('the studio section names the head of brand identity, with a portrait and portfolio link', () => {
+  test('the studio section shows the heads in one card, with a name under each face', () => {
     loadPage();
-    const lead = document.querySelector('#studio .lead');
-    expect(lead.textContent.replace(/\s+/g, ' ').trim()).toBe('Tineesha Logeeth Head of Brand Identity');
-    expect(lead.getAttribute('href')).toBe('https://develogenz.dev/tineesha/');
-    expect(lead.querySelector('img').getAttribute('alt')).toBe('Portrait of Tineesha Logeeth');
+    const card = document.querySelector('#studio .heads');
+    expect(card.querySelector('h3').textContent).toBe('Directors & Heads');
+    expect(card.querySelectorAll('li')).toHaveLength(6);
+    const last = [...card.querySelectorAll('li')].at(-1);
+    expect(last.querySelector('b').textContent).toBe('Tineesha Logeeth');
+    expect(last.querySelector('a').getAttribute('href')).toBe('https://develogenz.dev/tineesha/');
+    expect(card.querySelector('.heads__back').getAttribute('alt')).toContain('Tineesha Logeeth');
   });
 });
 
