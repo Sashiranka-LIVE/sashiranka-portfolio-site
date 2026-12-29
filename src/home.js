@@ -1,5 +1,6 @@
 import { initReveal, initSmoothScroll } from './cinema.js';
 import { canDraw } from './strands/capable.js';
+import { initDemos } from './demos.js';
 import { initTilt } from './ui.js';
 import { fitName, initContact, initHeader, initHeroFx, initPress, initSoftButtons, initWorkFilter } from './site.js';
 
@@ -15,6 +16,7 @@ initSoftButtons();
 initContact();
 initHeroFx();
 initTilt();
+initDemos();
 
 // The artwork comes alive: the brain grows out of his hair, then its strands run down the page to every title.
 // Without WebGL the page keeps the still artwork; with reduced motion the strands are drawn once, at rest.

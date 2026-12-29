@@ -2,13 +2,16 @@ import { describe, expect, test } from 'vitest';
 import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { CASE_PAGES, loadPage, ROOT, servesPath } from './page.js';
-import { CATEGORIES, WORKS } from '../projects.js';
+import { CATEGORIES, WORK_TYPES, WORKS } from '../projects.js';
 import { filterCards, initPress, initSoftButtons, initWorkFilter, mailtoDraft, whatsappDraft } from '../site.js';
 import { applyNeeds } from '../../plugins/sections.js';
+import { DEMOS } from '../../plugins/demos.js';
+import { initDemos, turn } from '../demos.js';
 import { BRAND } from '../config.js';
 
 const $ = (s) => document.querySelector(s);
 const $$ = (s) => [...document.querySelectorAll(s)];
+const HOME = WORKS.filter((w) => w.type);
 const file = (url) => resolve(ROOT, 'public', url.slice(1));
 
 describe('the work list (src/projects.js)', () => {
@@ -43,10 +46,10 @@ describe('the work list (src/projects.js)', () => {
 describe('Selected work on the home page', () => {
   test('a soft card for every work, like the services, with its own icon', () => {
     loadPage();
-    const cards = $$('#work .svc.work');
-    expect(cards).toHaveLength(WORKS.length);
+    const cards = $$('#work a.svc.work');
+    expect(cards).toHaveLength(HOME.length);
     const src = cards.map((c) => c.querySelector('.work__logo').getAttribute('src'));
-    expect(src).toEqual(WORKS.map((w) => `/home/icons/${w.slug}.webp`));
+    expect(src).toEqual(HOME.map((w) => `/home/icons/${w.slug}.webp`));
     for (const f of src) expect(existsSync(file(f)), f).toBe(true);
     expect(cards.every((c) => c.querySelector('.svc__go') && c.querySelector('.svc__icon'))).toBe(true);
     expect(cards[4].querySelector('h3').textContent).toBe('Nestora');
@@ -54,7 +57,7 @@ describe('Selected work on the home page', () => {
   test('case studies go to their own page; concepts say so', () => {
     loadPage();
     expect($$('#work .work[href^="/projects/"]').map((a) => a.getAttribute('href'))).toEqual(CASE_PAGES.map((p) => `/projects/${p}/`));
-    expect($$('#work .work__concept')).toHaveLength(2);
+    expect($$('#work a .work__concept')).toHaveLength(1);
   });
   test('Business systems keeps the full cards, with tags and logos', () => {
     loadPage('services/systems/index.html');
@@ -112,19 +115,35 @@ describe('Selected work on the home page', () => {
     await new Promise((r) => setTimeout(r, 45));
     expect(b.classList.contains('pressed')).toBe(false);
   });
-  test('the category buttons filter the cards; AI shows a note while it has no work', () => {
+  test('the works are apps, web apps, websites and web stores only, and the buttons filter them', () => {
     loadPage();
     initWorkFilter();
-    const visible = () => $$('#work .work').filter((c) => !c.hidden).length;
-    $('[data-filter="systems"]').click();
-    expect(visible()).toBe(WORKS.filter((w) => w.cat === 'systems' || w.also.includes('systems')).length);
-    expect($('[data-filter="systems"]').getAttribute('aria-pressed')).toBe('true');
-    expect($('[data-empty]').hidden).toBe(true);
-    $('[data-filter="ai"]').click();
-    expect(visible()).toBe(0);
-    expect($('[data-empty]').hidden).toBe(false);
+    expect($$('[data-filter]').map((b) => b.textContent)).toEqual(['All work', 'Mobile apps', 'Web apps', 'Websites', 'Web stores']);
+    expect($('#work').textContent).not.toMatch(/Cove/);
+    const all = [...HOME, ...DEMOS], visible = () => $$('#work .work').filter((c) => !c.hidden).length;
+    for (const { id } of WORK_TYPES) {
+      $(`[data-filter="${id}"]`).click();
+      expect(visible(), id).toBe(all.filter((w) => w.type === id).length);
+      expect(visible(), id).toBeGreaterThan(1);
+      expect($(`[data-filter="${id}"]`).getAttribute('aria-pressed')).toBe('true');
+    }
     $('[data-filter="all"]').click();
-    expect(visible()).toBe(WORKS.length);
+    expect(visible()).toBe(all.length);
+  });
+  test('samples say Concept, open nothing, and lift on a tap', () => {
+    loadPage();
+    const demos = $$('#work .demo');
+    expect(demos).toHaveLength(DEMOS.length);
+    for (const d of demos) {
+      expect(d.querySelector('.work__concept')?.textContent).toBe('Concept');
+      expect(d.matches('a') || d.querySelector('a, button')).toBeFalsy();
+    }
+    initDemos(document, { calm: true });
+    demos[0].click(); demos[1].click();
+    expect(demos.map((d) => d.classList.contains('popped')).slice(0, 2)).toEqual([false, true]);
+    demos[1].click();
+    expect($('.popped')).toBeNull();
+    expect(turn(5, 0)).toEqual(turn(1, 0));
   });
   test('filterCards', () => {
     const c = (cats) => ({ dataset: { cats } });

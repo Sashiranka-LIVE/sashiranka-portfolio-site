@@ -2,8 +2,9 @@
 // `preview` is true on the dev server and in the preview build (SITE_PREVIEW=1): there, anything the site still
 // needs from Sashiranka (prices, client words, the WhatsApp number...) shows as a loud TODO. In the live build
 // it is left out, so a placeholder never ships.
-import { CATEGORIES, PRICES, PROCESS, TESTIMONIALS, CLIENT_LOGOS, WORKS, caseStudies, categoryName, workHref } from '../src/projects.js';
+import { CATEGORIES, PRICES, PROCESS, TESTIMONIALS, CLIENT_LOGOS, WORK_TYPES, WORKS, caseStudies, categoryName, workHref } from '../src/projects.js';
 import { esc, todo } from './brand.js';
+import { DEMOS } from './demos.js';
 
 const ARR = '<svg aria-hidden="true"><use href="#arr"/></svg>';
 const RIGHT = '<svg aria-hidden="true"><use href="#right"/></svg>';
@@ -47,6 +48,8 @@ const SERVICE_ICONS = {
   systems: '<path d="M5 2.5v19l2.300-1.700 2.400 1.700 2.300-1.700 2.300 1.700 2.400-1.700 2.300 1.700v-19zM9 8h6m-6 5h6"/>',
   brand: '<path d="m9.5 13.5 9-10c1.200-1.200 3.200.8 2 2l-10 9M9.5 13.5c-3 0-4 1.800-4 4 0 1.5-1 2.5-2.5 3 5 1.5 8.5-.5 8.5-4.5 0-1-1-2.5-2-2.5z"/>',
 };
+// web stores share the websites' colours, with their own icon
+const BAG = '<path d="M5 8h14l1 13H4zM8.500 11V7a3.500 3.500 0 0 1 7 0v4"/>';
 // each shape's own size, width and height
 const SHAPES = { ai: [543, 560], web: [559, 560], apps: [332, 560], systems: [438, 560], brand: [540, 560] };
 // AI & software leads: on phones it is the wide card
@@ -64,7 +67,7 @@ export function servicesCards() {
 
 export function workFilters() {
   const btn = (id, name) => `<button type="button" class="chip" data-filter="${id}" aria-pressed="${id === 'all'}">${esc(name)}</button>`;
-  return [btn('all', 'All work'), ...CATEGORIES.map((c) => btn(c.id, c.name))].join('');
+  return [btn('all', 'All work'), ...WORK_TYPES.map((t) => btn(t.id, t.name))].join('');
 }
 
 function card(w) {
@@ -84,18 +87,23 @@ function card(w) {
         </a>`;
 }
 
-/** The home page: each work is a soft card like the services above it, in its category's colours, with its app icon in the corner. */
-function softCard(w) {
-  return `<a class="svc svc--${w.cat} work" ${linkAttrs(workHref(w))} data-cats="${[w.cat, ...w.also].join(' ')}">
-          <img class="work__logo" src="/home/icons/${w.slug}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" />
-          <span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true">${SERVICE_ICONS[w.cat]}</svg></span>
+/** The home page: each work is a soft card like the services above it, with its app icon in the corner. */
+const typeOf = (w) => WORK_TYPES.find((t) => t.id === w.type);
+const words = (w) => `<span class="svc__icon"><svg viewBox="0 0 24 24" aria-hidden="true">${w.type === 'store' ? BAG : SERVICE_ICONS[typeOf(w).look]}</svg></span>
           <h3>${esc(w.short || w.name)}</h3>
-          <p>${w.concept ? '<span class="work__concept">Concept</span> · ' : ''}${esc(w.kind)}</p>
+          <p>${w.concept ? '<span class="work__concept">Concept</span> · ' : ''}${esc(w.kind)}</p>`;
+const softCard = (w) => `<a class="svc svc--${typeOf(w).look} work" ${linkAttrs(workHref(w))} data-cats="${w.type}">
+          <img class="work__logo" src="/home/icons/${w.slug}.webp" alt="" width="400" height="400" loading="lazy" decoding="async" />
+          ${words(w)}
           <span class="svc__go">${NIB}</span>
         </a>`;
-}
+/** A sample: a design concept shown as a small 3D screen. It is not a link. */
+const demoCard = (d) => `<div class="svc svc--${typeOf(d).look} work demo" data-cats="${d.type}">
+          <div class="demo__scene${d.type === 'app' ? ' demo__scene--phone' : ''}" aria-hidden="true">${d.html}</div>
+          ${words({ ...d, concept: true })}
+        </div>`;
 
-export const workSoftCards = () => WORKS.map(softCard).join('\n        ');
+export const workSoftCards = () => [...WORKS.filter((w) => w.type).map(softCard), ...DEMOS.map(demoCard)].join('\n        ');
 export const workCards = (filter = () => true) => WORKS.filter(filter).map(card).join('\n        ');
 
 export function trustStrip({ preview }) {

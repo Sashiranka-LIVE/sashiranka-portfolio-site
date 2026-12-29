@@ -169,7 +169,7 @@ export function initWorkFilter(doc = document) {
  * so a quick tap is felt too. New-tab clicks and reduced motion are left alone.
  */
 export function initPress(doc = document, { hold = 170, go = (href) => { location.href = href; }, calm = matchMedia('(prefers-reduced-motion: reduce)').matches } = {}) {
-  const cards = [...doc.querySelectorAll('.svc')];
+  const cards = [...doc.querySelectorAll('a.svc')];
   const up = (c) => c.classList.remove('pressed');
   cards.forEach((c) => {
     let leaving = false;

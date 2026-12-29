@@ -14,14 +14,23 @@ export const CATEGORIES = [
   { id: 'ai', name: 'AI & software', blurb: 'Chatbots, AI tools and dashboards that take routine work off your team.', href: '/services/ai/' },
 ];
 
+// What Selected work on the home page shows, and its filters. `look`: whose colours the card takes from the services.
+export const WORK_TYPES = [
+  { id: 'app', name: 'Mobile apps', look: 'apps' },
+  { id: 'webapp', name: 'Web apps', look: 'systems' },
+  { id: 'site', name: 'Websites', look: 'web' },
+  { id: 'store', name: 'Web stores', look: 'web' },
+];
+
 export const categoryName = (id) => CATEGORIES.find((c) => c.id === id)?.name ?? id;
 
+// type: one of WORK_TYPES; a work without one stays off the home page (Cove shows on the Branding page only).
 // cat: the main category; also: up to two more filters it shows under.
 // The home page shows each work as a soft card with its app icon, /home/icons/<slug>.webp, and its name (`short`, if the name is long).
 // media: { card } for the home card (a still: no video plays on the home page). case: a case study page exists at /projects/<slug>/.
 export const WORKS = [
   {
-    slug: 'pgf-coach', name: 'PGF Coach', client: 'Power Globe Fitness', kind: 'Gym',
+    slug: 'pgf-coach', type: 'app', name: 'PGF Coach', client: 'Power Globe Fitness', kind: 'Gym',
     result: 'Branded workout schedules, sent to every client on WhatsApp in one tap.',
     cat: 'apps', also: ['brand'], platform: 'Android',
     media: { card: '/projects/pgf-coach/card.webp', alt: 'PGF Coach workout schedule pages for Power Globe Fitness, day 1' },
@@ -40,7 +49,7 @@ export const WORKS = [
     },
   },
   {
-    slug: 'ranapathi-docs', name: 'Ranapathi Docs', client: 'Ranapathi Auto Hybrid', kind: 'Hybrid vehicle workshop',
+    slug: 'ranapathi-docs', type: 'app', name: 'Ranapathi Docs', client: 'Ranapathi Auto Hybrid', kind: 'Hybrid vehicle workshop',
     result: 'Invoices and service letters made on one phone, shared as branded PDFs.',
     cat: 'systems', also: ['apps'], platform: 'Android',
     media: { card: '/projects/ranapathi-docs/card.webp', alt: 'Ranapathi Docs invoice and service letter on A4 pages' },
@@ -59,7 +68,7 @@ export const WORKS = [
     },
   },
   {
-    slug: 'travel-with-tivanka', name: 'Travel With Tivanka', client: 'Travel With Tivanka', kind: 'Travel agent, Sri Lanka',
+    slug: 'travel-with-tivanka', type: 'site', name: 'Travel With Tivanka', client: 'Travel With Tivanka', kind: 'Travel agent, Sri Lanka',
     result: 'Six ways to see the island, surprise celebrations and pages in more languages.',
     cat: 'web', also: [], platform: 'Web', live: 'https://travelwithtivanka.com/',
     media: { card: '/projects/travel-with-tivanka/card.webp', alt: 'Travel With Tivanka website on a phone' },
@@ -78,7 +87,7 @@ export const WORKS = [
     },
   },
   {
-    slug: 'lavindry', name: 'LaVindry', client: 'Nails by LaVindry', kind: 'Nail studio, Dunagaha',
+    slug: 'lavindry', type: 'webapp', name: 'LaVindry', client: 'Nails by LaVindry', kind: 'Nail studio, Dunagaha',
     result: 'Snap a finished set and get a branded poster. Invoices go out on WhatsApp.',
     cat: 'systems', also: ['brand'], platform: 'Web app on iPhone',
     media: { card: '/projects/lavindry/card.webp', alt: 'LaVindry poster of a new nail set' },
@@ -97,25 +106,25 @@ export const WORKS = [
     },
   },
   {
-    slug: 'nestora', name: 'Nestora Home Appliances', short: 'Nestora', client: 'Nestora', kind: 'Home appliance store',
+    slug: 'nestora', type: 'store', name: 'Nestora Home Appliances', short: 'Nestora', client: 'Nestora', kind: 'Home appliance store',
     result: 'An online store for appliances, furniture and electronics, with its own admin page.',
     cat: 'web', also: [], platform: 'Web', href: 'https://retail.nestora-21x.pages.dev/',
     media: { card: '/home/nestora-800.webp', alt: 'Nestora Home Appliances web store' },
   },
   {
-    slug: 'salt-and-fade', name: 'Form to Print', client: 'Salt & Fade', kind: 'Apparel brand',
+    slug: 'salt-and-fade', type: 'webapp', name: 'Form to Print', client: 'Salt & Fade', kind: 'Apparel brand',
     result: 'A document hub that turns form entries into branded PDFs.',
     cat: 'systems', also: [], platform: 'Web', href: '/services/form-to-print/',
     media: { card: '/home/case-saltfade.webp', alt: 'A stack of Salt & Fade invoices', logo: { src: '/home/logos/saltfade.webp', alt: 'Salt & Fade', w: 153, h: 72 } },
   },
   {
-    slug: 'inspire', name: 'Certificate Studio', client: 'Inspire College', kind: 'College',
+    slug: 'inspire', type: 'webapp', name: 'Certificate Studio', client: 'Inspire College', kind: 'College',
     result: 'Staff preview and export certificates in one place.',
     cat: 'systems', also: [], platform: 'Web', href: '/services/form-to-print/#inspire',
     media: { card: '/home/case-inspire.webp', alt: 'Inspire College certificate on a tablet', logo: { src: '/home/logos/inspire.webp', alt: 'Inspire College', w: 347, h: 64, wide: true } },
   },
   {
-    slug: 'overdue', name: 'Project Overdue', client: 'Pharmacies, grocers and hardware shops', kind: 'Shops',
+    slug: 'overdue', type: 'app', name: 'Project Overdue', client: 'Pharmacies, grocers and hardware shops', kind: 'Shops',
     result: 'A mobile app for shops to track overdue customer payments.',
     cat: 'apps', also: ['systems'], platform: 'Mobile', concept: true,
     media: { card: '/projects/overdue/card.webp', alt: 'Project Overdue app showing LKR 78,430 overdue', word: 'Overdue' },
