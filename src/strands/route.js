@@ -70,8 +70,8 @@ export function centre(L) {
     p(0.79, ai, 0.17, 0.06), p(0.6, ai, 0.24, 0.07), p(0.57, ai, 0.42, 0.08), p(0.76, ai, 0.5, 0.09), p(0.93, ai, 0.6, 0.06), p(0.83, ai, 0.79, 0.08), p(0.62, ai, 0.93, 0.07),
     row(0.7, ends.branding, -0.035, 0.05), row(0.93, ends.branding, 0.01, 0.045), p(0.86, br, 0.6, 0.05), p(0.6, br, 0.985, 0.06),
     row(0.66, ends.work, -0.02, 0.055), row(0.92, ends.work, 0.0, 0.045), p(0.84, wo, 0.55, 0.04), { x: 0.83 * W, y: wo.y + wo.h - 0.1 * W, w: 0.045 * W }, { x: 0.63 * W, y: wo.y + wo.h + 0.02 * W, w: 0.06 * W },
-    row(0.7, ends.web, -0.05, 0.055), row(0.94, ends.web, 0.015, 0.045), ...(me ? [{ x: Math.min(0.9 * W, me.right + 0.12 * W), y: me.y - 0.01 * W, w: 0.045 * W }, { x: me.right - 0.02 * W, y: me.y + 0.035 * W, w: 0.035 * W }, { x: me.x, y: me.y, w: 0.012 * W }]
-      : [p(0.8, we, 0.6, 0.05), { x: 0.6 * W, y: L.foot - 0.05 * W, w: 0.09 * W }, { x: 0.42 * W, y: L.foot + 80, w: 0.12 * W }]),
+    row(0.7, ends.web, -0.05, 0.055), ...(me ? [row(0.885, ends.web, -0.005, 0.03), { x: Math.min(0.9 * W, me.right + 0.12 * W), y: me.y - 0.03 * W, w: 0.03 * W }, { x: me.right - 0.02 * W, y: me.y + 0.02 * W, w: 0.018 * W }, { x: me.x, y: me.y, w: 0.012 * W }]
+      : [row(0.94, ends.web, 0.015, 0.045), p(0.8, we, 0.6, 0.05), { x: 0.6 * W, y: L.foot - 0.05 * W, w: 0.09 * W }, { x: 0.42 * W, y: L.foot + 80, w: 0.12 * W }]),
   ];
 }
 
@@ -97,13 +97,15 @@ function finer(pts, keep, by = 6) {
 export function plan(L) {
   const u = L.mobile ? L.W / 700 : L.W / 1440, mid = bend(measure(soften(curve(centre(L), L.mobile ? 6 : 9), L.mobile ? 7 : 14))), strands = [], gaps = [];
   const n = L.mobile ? 5 : 8, total = mid.at(-1).s;
+  // on the last stretch to him the bundle grows finer, to match the six thin strands that go on
+  const calm = (s) => (L.people ? 1 - 0.5 * Math.min(1, Math.max(0, (s - total + 620 * u) / (520 * u))) : 1);
   for (let i = 0; i < n; i++) {
     const a = noise(i) * 6.28, f1 = 0.0026 + 0.0016 * noise(i + 20), f2 = 0.0062 + 0.003 * noise(i + 40), lane = (i / (n - 1) - 0.5) * 1.15, r = (L.mobile ? 7.5 : 11) * u * (0.8 + 0.85 * noise(i + 60));
     const pts = measure(soften(mid.map((p) => {
       const s = p.s / u, free = p.w * (0.62 * Math.sin(s * f1 + a) + 0.2 * Math.sin(s * f2 + a * 2) + lane * 0.5);
       const o = free * p.k > 0 ? Math.sign(free) * Math.min(Math.abs(free), 0.62 / Math.max(1e-6, Math.abs(p.k))) : free; // on the inside of a bend there is only so much room
       return { x: p.x + p.nx * o, y: p.y + p.ny * o, at: p.s };
-    }), L.mobile ? 8 : 15, 4)).map((p) => ({ ...p, s: p.at, r, sway: Math.min(1, p.at / (260 * u)) }));
+    }), L.mobile ? 8 : 15, 4)).map((p) => ({ ...p, s: p.at, r: r * calm(p.at), sway: Math.min(1, p.at / (260 * u)) }));
     strands.push({ pts, r, kin: KIN[i], id: i });
   }
   // a few strands stop and start again where the bundle opens widest in the AI section: the synapse
@@ -133,12 +135,8 @@ export function plan(L) {
   let low = -1e9; const reach = mid.map((p) => ({ s: p.s, y: (low = Math.max(low, p.y)) }));
   // the bundle has reached him: from behind him one strand goes on to every head of the team
   L.people?.ways.forEach((way, i) => {
-    const r = (L.mobile ? 6 : 8.6) * u * (0.85 + 0.4 * noise(i + 90)), line = measure(soften(curve(way.map((p) => ({ ...p, w: 0 })), 5), L.mobile ? 5 : 12, 2), total), end = line.at(-1).s, a = noise(i + 70) * 6.28;
-    const ease = (p, over) => Math.min(1, (p.s - total) / over, (end - p.s) / over);
-    strands.push({ pts: line.map((p) => ({ ...p, r: r * (0.75 + 0.25 * Math.min(1, (p.s - total) / (260 * u))), sway: 0.75 * Math.min(1, (p.s - total) / (200 * u), (end - p.s) / (240 * u)) })), r, kin: [BLUE, ORANGE, BONE, BLUE, ORANGE, BLUE][i], id: 60 + i, head: i });
-    // a thinner one keeps it company, winding from one side to the other, as in the bundle
-    const thin = r * 0.46, wind = measure(line.map((p) => { const o = r * 1.45 * Math.sin((p.s / u) * (L.mobile ? 0.013 : 0.0088) + a) * ease(p, 90 * u); return { x: p.x + p.nx * o, y: p.y + p.ny * o, at: p.s }; }));
-    strands.splice(i % 2 ? strands.length : strands.length - 1, 0, { pts: wind.map((p) => ({ ...p, s: p.at, r: thin, sway: 0.75 * ease({ s: p.at }, 220 * u) })), r: thin, kin: [BONE, BLUE, ORANGE, ORANGE, BONE, ORANGE][i], id: 70 + i });
+    const r = (L.mobile ? 4.2 : 4.6) * u, line = measure(soften(curve(way.map((p) => ({ ...p, w: 0 })), 5), L.mobile ? 5 : 14, 2), total), end = line.at(-1).s;
+    strands.push({ pts: line.map((p) => ({ ...p, r, sway: 0.5 * Math.min(1, (p.s - total) / (200 * u), (end - p.s) / (240 * u)) })), r, kin: [BLUE, ORANGE, BLUE, BONE, BLUE, ORANGE][i], id: 60 + i, head: i });
   });
   if (L.people) {
     const far = Math.max(...strands.filter((s) => s.head != null).map((s) => s.pts.at(-1).s)), y0 = low, y1 = Math.max(y0 + 1, ...L.people.ways.map((w) => w.at(-1).y));
