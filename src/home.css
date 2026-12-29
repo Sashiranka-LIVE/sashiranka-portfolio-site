@@ -266,13 +266,17 @@ details p{font-size:max(15px,1.06vw);line-height:1.45;padding:0 4vw 1.9vw 0;max-
 .studio__facts dd{margin:0;font-weight:600;font-size:max(16px,1.15vw);letter-spacing:-.02em}
 .team{list-style:none;padding:0;max-width:27vw}
 .person{display:grid;gap:.3vw;font-size:max(14px,.95vw)}
-.person img{border-radius:1.2vw;margin-bottom:.8vw;background:var(--bone)}
+/* the strands (the backdrop, -1) run over his photo's background and behind him: the photo lies under them, his cut-out on top */
+.me{position:relative;display:block;margin-bottom:.8vw}
+.me img{display:block;width:100%;height:auto;border-radius:1.2vw}
+.me img:first-child{position:relative;z-index:-2}
+.me .me__cut{position:absolute;inset:0}
 .person b{font-weight:620;font-size:max(16px,1.2vw);letter-spacing:-.025em}
 /* the heads: one group picture rising out of the blue name plate, a name under every face */
-.heads{position:relative;margin-top:5vw}
-.heads__stage{position:relative;isolation:isolate}
-.heads__stage::before{content:"";position:absolute;z-index:-1;inset:16% 0 -1px;border-radius:1.7vw 1.7vw 0 0;background:linear-gradient(115deg,#f3ecdc,var(--bone) 55%,#ffdcc6)}
-.heads__stage img{display:block;width:100%;height:auto}
+.heads{position:relative;margin-top:8vw}
+.heads__stage{position:relative}
+.heads__stage::before{content:"";position:absolute;z-index:-2;inset:16% 0 -1px;border-radius:1.7vw 1.7vw 0 0;background:linear-gradient(115deg,#f3ecdc,var(--bone) 55%,#ffdcc6)}
+.heads__stage img{display:block;width:100%;height:auto;filter:drop-shadow(0 .3vw .6vw #0b0b0c40)}
 .heads .heads__front{display:none}
 .heads__plate{position:relative;padding:2.2vw 1.4vw 2vw;border-radius:0 0 1.7vw 1.7vw;background:var(--blue);color:#fff}
 .heads h3{font-size:max(24px,2.9vw);padding:0 .3vw}
@@ -341,12 +345,12 @@ dialog .brief__send .cta{margin:15px 0}
   .steps{grid-template-columns:1fr;margin-top:30px}.step,.step+.step{padding:20px 0;border-left:0;border-bottom:2px solid var(--rule);gap:8px}
   .packs{grid-template-columns:1fr;gap:12px;margin-top:30px}.pack{padding:22px 20px;border-radius:14px;gap:6px}.pack h3{min-height:0}
   .studio{grid-template-columns:1fr;gap:34px;margin-top:30px}.studio__facts{gap:0 16px;margin-top:24px}.studio__facts div{padding:12px 0}
-  .team{grid-template-columns:1fr;gap:16px}.person img{max-width:320px}.person img{border-radius:14px}.team{max-width:none;margin:0}
-  .heads{margin-top:44px}
+  .team{grid-template-columns:1fr;gap:16px}.me{max-width:320px}.me img{border-radius:14px}.person>span:last-child{max-width:300px}.team{max-width:none;margin:0}
+  .heads{margin-top:92px}
   .heads__stage::before{inset:8% 0 -1px;border-radius:20px 20px 0 0}
   /* two rows: the back one stands behind a step, the front one on the name plate */
   .heads .heads__front{display:block;position:relative;margin-top:-5.5%}
-  .heads__stage::after{content:"";position:absolute;z-index:-1;inset:51.300% 0 -1px;background:linear-gradient(180deg,#ff5a08,#ff8a4a)}
+  .heads__stage::after{content:"";position:absolute;z-index:-2;inset:51.300% 0 -1px;background:linear-gradient(180deg,#ff5a08,#ff8a4a)}
   .heads__plate{padding:22px 14px 22px;border-radius:0 0 20px 20px}
   .heads h3{font-size:27px;padding:0 4px}.heads__plate p{font-size:15px;margin-top:6px;padding:0 4px}
   .heads ul{grid-template-columns:repeat(3,minmax(0,1fr));gap:18px 6px;margin-top:18px;padding-top:18px}

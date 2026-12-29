@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, test } from 'vitest';
 import { existsSync } from 'node:fs';
 import { loadPage } from './page.js';
 import { canDraw } from '../strands/capable.js';
+import { peopleOn } from '../strands/people.js';
 import { frontAt, knob, plan } from '../strands/route.js';
 
 const ids = ['ai', 'branding', 'work', 'web'];
@@ -30,6 +31,27 @@ describe.each([['desktop', page(1440, false)], ['phone', page(390, true)]])('whe
   test('the strands grow with the scroll and never shrink as you go further down', () => {
     let was = -1; for (let y = 0; y < L.foot; y += 50) { const f = frontAt(P.reach, y); expect(f).toBeGreaterThanOrEqual(was); was = f; }
     expect(frontAt(P.reach, 0)).toBeLessThan(frontAt(P.reach, L.foot));
+  });
+});
+
+describe.each([['desktop', page(1440, false)], ['phone', page(390, true)]])('the strands meet the people: %s', (_, L) => {
+  const m = L.mobile, y = L.ends.web.y, me = m ? { x: 21, y: y + 300, w: 320, h: 319 } : { x: 707, y: y + 80, w: 389, h: 388 };
+  const stage = m ? { x: 21, y: me.y + 460, w: 348, h: 303 } : { x: 54, y: me.y + 560, w: 1332, h: 339 };
+  const people = peopleOn(me, stage, m), P = plan({ ...L, people }), ways = P.strands.filter((s) => s.head != null);
+  test('the bundle ends behind his head, and one strand goes from there to each of the six heads', () => {
+    for (const st of P.strands) for (const p of st.pts) for (const k of ['x', 'y', 'nx', 'ny', 's', 'r', 'sway']) expect(Number.isFinite(p[k])).toBe(true);
+    const tip = P.strands[0].pts.at(-1);
+    expect(Math.hypot(tip.x - people.me.x, tip.y - people.me.y)).toBeLessThan(0.1 * me.w);
+    expect(ways).toHaveLength(6);
+    for (const w of ways) {
+      const a = w.pts[0], b = w.pts.at(-1), h = people.heads[w.head];
+      expect(Math.hypot(a.x - people.me.x, a.y - people.me.y)).toBeLessThan(1);
+      expect(Math.hypot(b.x - h.x, b.y - h.y)).toBeLessThan(0.3 * people.size); // hidden behind the head
+      expect(a.s).toBeGreaterThanOrEqual(P.strands[0].pts.at(-1).s - 1); // it only starts once the bundle has reached him
+    }
+  });
+  test('they have all arrived once the heads are in view', () => {
+    expect(frontAt(P.reach, stage.y + stage.h)).toBeGreaterThanOrEqual(Math.max(...ways.map((w) => w.pts.at(-1).s)) - 1);
   });
 });
 

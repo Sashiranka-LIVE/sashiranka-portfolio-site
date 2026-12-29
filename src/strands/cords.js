@@ -2,6 +2,7 @@
 // cords of fine engraved threads in ultramarine, orange and bone. Messengers (the dots) cross the gaps.
 // The canvas is a little taller than the screen and is moved with the page, so strands stay fixed to the titles.
 import { context, mesh, phone, program } from './gl.js';
+import { peopleOn } from './people.js';
 import { ART, frontAt, plan } from './route.js';
 
 // px of canvas above and below the screen. Phones get more: a fling can carry the page further than that
@@ -80,6 +81,8 @@ export function readPage(main, figure, mobile) {
     let x = dot.offsetWidth / 2, y = dot.offsetHeight / 2; for (let e = dot; e && e !== main; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
     L.ends[id] = { x, y, r: dot.offsetWidth / 2, h: h.offsetHeight };
   }
+  const me = main.querySelector('[data-me]'), stage = main.querySelector('.heads__stage');
+  if (me && stage) L.people = peopleOn(rect(me), rect(stage), mobile);
   return L;
 }
 
